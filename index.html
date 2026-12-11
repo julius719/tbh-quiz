@@ -296,7 +296,7 @@
         <span class="quizLabel">Start de quiz</span>
       </button>
       <div class="resume" id="resumeNote" style="display:none">Je was al begonnen. Je gaat verder waar je gebleven was.</div>
-      <div class="proof"><span><b>5,0</b> op Google</span><span><b>91</b> Nederlandse kopers begeleid</span></div>
+      <div class="proof"><span><b>5,0</b> op Google</span><span><b>108</b> Nederlandse kopers begeleid</span><span><b>16</b> mensen op Bali</span></div>
     </div>
 
     <section class="block">
@@ -569,9 +569,23 @@ const CONFIG = {
   proofInvestor: {
     "100-250": { title:"Villa met één slaapkamer in Uluwatu", text:"In de afgelopen 12 maanden ruim €20.000 netto voor de eigenaar. Dat is 12,1% op de aankoopprijs.", img:"" },
     "250-500": { title:"Villa in Uluwatu, aankoopprijs €387.000", text:"92% bezetting over 12 maanden en ruim €42.000 netto. Dat is 10,9% op de aankoopprijs.", img:"" },
-    "500-1m":  null,
-    "1m+":     null
+    "500-1m":  { title:"Villa in Uluwatu, aankoopprijs €387.000", text:"92% bezetting over 12 maanden en ruim €42.000 netto. Dat is 10,9% op de aankoopprijs.", img:"" },
+    "1m+":     { title:"Villa in Uluwatu, aankoopprijs €387.000", text:"92% bezetting over 12 maanden en ruim €42.000 netto. Dat is 10,9% op de aankoopprijs.", img:"" }
   },
+  // Antwoord op "Wat is op dit moment je grootste twijfel?" (uit de scripts 36, 37, 39 en 41)
+  doubts: {
+    distance: { q:"De afstand", a:"De afstand is echt. Daarom heb je iemand ter plaatse nodig die jouw belang behartigt. Wij zijn een Nederlands team van 16 mensen op Bali. Wij bezoeken de projecten, zitten naast je bij de notaris, ook als jij via video aansluit, en volgen de bouw tot de oplevering. Daarna krijg je elke maand een rapport van de beheerder." },
+    legal:    { q:"Of het juridisch klopt", a:"Het risico op Bali zit in projecten zonder de juiste papieren. Drie dingen moeten kloppen: de bestemming van de grond, de bouwvergunning en de vergunning om aan toeristen te verhuren. Wij controleren dat voordat een project bij jou op tafel komt, en stellen alleen projecten voor die volledig legaal zijn." },
+    tax:      { q:"Belasting", a:"De beheerder int de huur, betaalt de kosten en de lokale toeristenbelasting, en keert de rest aan jou uit. Over dat bedrag wordt in Indonesië 10% belasting ingehouden. Wij regelen de registratie, zodat dat vanaf de eerste uitbetaling goed staat. In jouw berekening is die belasting al verwerkt." },
+    return:   { q:"Of het rendement echt is", a:"Het valt ook wel eens tegen. Wij kennen een villa die dit jaar op ongeveer 5% uitkomt, met een paar maanden bijna zonder gasten. Dat ligt meestal aan de locatie of het beheer. Daarom zie je hierboven drie scenario's, ook het lage, en kijken wij eerst naar de plek en de beheerder, en dan pas naar de villa." },
+    start:    { q:"Ik weet niet waar ik moet beginnen", a:"Je hebt de eerste stap al gezet. Daarna volgt een gesprek, een selectie van legale projecten met berekening, een bezichtiging ter plekke of via video, de onderhandeling en juridische check, de notaris, de bouw tot de oplevering, de inrichting en het beheer. Wij begeleiden je bij elke stap, in het Nederlands, tot de eerste uitbetaling op je Nederlandse rekening." }
+  },
+  // Wat je krijgt in het gesprek (uit de deliverables in het werkblad)
+  callPoints: [
+    "Advies over je budget en de structuur: op eigen naam of via een PT PMA",
+    "Een selectie van volledig legale projecten uit de hele markt, met per villa de berekening",
+    "Een rondleiding via video, of een bezichtiging op Bali"
+  ],
   // Bewijs, lifestyle: een klant die de villa zelf gebruikt en de rest van het jaar verhuurt
   proofLifestyle: null,   // { title, text, img }
 
@@ -598,12 +612,16 @@ const CONFIG = {
      "De cijfers zijn gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden, met een laag, midden en hoog scenario. Het is een schatting om te zien of een villa op Bali bij jou past. In een gesprek rekenen we met de cijfers van concrete projecten."],
     ["Mag ik als Nederlander vastgoed kopen op Bali?",
      "Ja. Als buitenlander koop je in Indonesië geen grond in eigendom, maar je kunt een villa op leasehold (erfpacht) in je eigen naam kopen, of via een Indonesisch bedrijf (PT PMA). Wij adviseren welke route bij jouw situatie past en begeleiden de aankoop via een notaris."],
+    ["Is het wel legaal?",
+     "Ja, als drie dingen kloppen: de bestemming van de grond, de bouwvergunning en de vergunning om aan toeristen te verhuren. Wij controleren dat voordat een project bij jou op tafel komt, en stellen alleen projecten voor die volledig legaal zijn. Zet een villa nooit op naam van een lokale tussenpersoon: dan heb je niets in handen."],
     ["Leasehold of freehold: wat is beter?",
      "Freehold is voor buitenlanders niet direct beschikbaar. Leasehold geeft je het gebruiksrecht voor een vaste periode, vaak 25 jaar met een optie tot verlenging. Belangrijk is dat de looptijd, verlenging en prijs goed in het contract staan. Dat controleren wij in de due diligence."],
     ["Hoe zit het met belasting?",
      "Bij aankoop in privénaam werkt de villa via een lokale beheermaatschappij. Over wat naar jou wordt uitbetaald wordt 10% Indonesische belasting ingehouden. Volgens het belastingverdrag tussen Nederland en Indonesië is Indonesië heffingsbevoegd over het vastgoed. Investeer je vanuit je holding, dan koopt een Indonesische PT PMA de villa. Die betaalt 11% winstbelasting en de winst blijft in de structuur, tot je die privé uitkeert en box 2 betaalt."],
     ["Kan ik de villa ook zelf gebruiken?",
      "Ja. Je blokkeert de weken dat je zelf wilt komen, en de rest van het jaar wordt de villa verhuurd. Hoe vaker je zelf komt, zeker in het hoogseizoen, hoe lager de inkomsten."],
+    ["Wat als het tegenvalt?",
+     "Dat kan. Niet elke villa haalt 9 tot 13%. Het verschil zit meestal in de locatie en het beheer. Daarom rekenen wij altijd met een laag, midden en hoog scenario, en kijken we eerst naar de plek en de beheerder, en dan pas naar de villa."],
     ["Ik woon in Nederland. Hoe werkt de villa op afstand?",
      "Een beheermaatschappij regelt de verhuur, gasten, schoonmaak en onderhoud. Jij ontvangt de netto opbrengst op je Nederlandse rekening. Wij blijven na de aankoop je vaste aanspreekpunt op Bali."],
     ["Hoe verdienen jullie geld?",
@@ -928,7 +946,13 @@ function proofBlock(i){
   if(!p) return `<div class="card"><h2>${title}</h2>${ph(i.path==='lifestyle' ? 'Klantverhaal: eigen gebruik en verhuur de rest van het jaar' : 'Beheerrapport dat past bij dit budget')}</div>`;
   return `<div class="card"><h2>${title}</h2>
     ${p.img?`<img class="proofimg" src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:''}
-    <h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`;
+    <h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
+    ${i.path==='lifestyle'?'':'<p class="small muted">Niet elke villa doet dit. Daarom is de keuze van het project en de locatie het belangrijkste wat we voor je doen.</p>'}</div>`;
+}
+function doubtBlock(i){
+  const d = CONFIG.doubts[i.doubt]; if(!d) return '';
+  const extra = (i.doubt==='tax' && i.path==='investor' && i.bv==='yes') ? ' Koop je als ondernemer via een PT PMA, dan betaalt die 11% Indonesische winstbelasting. Ook dat is in je berekening verwerkt.' : '';
+  return `<div class="card"><p class="small muted">Je grootste twijfel: ${esc(d.q.toLowerCase())}</p><p>${esc(d.a + extra)}</p></div>`;
 }
 function nextStepBlock(i, b){
   const julius = b.route==='julius';
@@ -939,6 +963,7 @@ function nextStepBlock(i, b){
     <p class="dim">${julius
       ? 'Julius Sanders, oprichter van The Bali Houses, laat je zien welke projecten bij jouw budget en situatie passen, met hun eigen cijfers.'
       : 'Een van onze adviseurs laat je de villa\'s zien die bij jouw profiel passen, met per villa de berekening.'}</p>
+    <ul>${CONFIG.callPoints.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
     <button class="btn-y" onclick="openBooking()">Plan een gesprek</button>
     ${both}
     <p class="small dim" style="margin:16px 0 0">Je ontvangt je Bali-profiel ook per e-mail op ${esc(i.email)}.</p>
@@ -961,6 +986,7 @@ function profileView(i, r, b){
   ${nextStepBlock(i, b)}
   ${blocks.join('')}
   ${proofBlock(i)}
+  ${doubtBlock(i)}
   <div class="notes"><p><b>Structuur.</b> ${structure} In het gesprek lopen we door welke route bij jouw situatie past.</p></div>
   <div class="center mt"><button class="btn-y" onclick="openBooking()">Plan een gesprek</button></div>
   <p class="center small dim mt"><a href="#" onclick="restart();return false">Opnieuw invullen</a></p>`;
