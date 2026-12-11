@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Bali Houses rendementsberekening</title>
+<title>Wat kan een villa op Bali voor jou betekenen? | The Bali Houses</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -242,6 +242,26 @@
     .card{padding:18px}
     table{font-size:13px}
   }
+  /* broad quiz: fragment, placeholders, villa's, scenario's */
+  .clip{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#2A3A2A,#3E5A49);margin:10px 0 4px}
+  .clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .clip .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--cream);padding:20px}
+  .clip .play{width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+  .phbox{border:2px dashed var(--lline);border-radius:12px;padding:26px 14px;text-align:center;color:var(--muted);font-size:14px;background:#FAF7F1}
+  .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+  .villas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .villa img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+  .villa .phbox{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;padding:10px}
+  .villa h3{margin:10px 0 2px}
+  .scen3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px;text-align:center}
+  .scen3>div{background:#FAF7F1;border-radius:12px;padding:14px 8px}
+  .scen3 .mid{background:#E8F0EC}
+  .scen3 .lbl{font-size:14px;color:var(--muted)}
+  .scen3 b{display:block;font-size:clamp(20px,3vw,26px);color:var(--green);margin:2px 0}
+  .proofimg{width:100%;border-radius:10px;margin-bottom:12px}
+  #results h1{font-size:clamp(26px,4vw,40px)}
+  @media (max-width:640px){ .villas,.photos{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -250,13 +270,13 @@
 <main id="landing">
   <div class="wrap">
     <div class="hero">
-      <h1 id="headline" class="narrow">Hoe interessant is het om een investering te doen op Bali? Zie wat je overhoudt:</h1>
-      <p class="sub" id="subline">Ontvang een persoonlijk document dat inzicht geeft in de opbrengsten van jouw vermogen wanneer je het zou investeren in vastgoed op Bali of Lombok. Door 7 vragen specifiek ingericht op jouw situatie, kunnen we een persoonlijke berekening maken.</p>
-      <!-- VSL-player: video van Julius (bron en hoofdstukken in CONFIG.vsl) -->
+      <h1 id="headline" class="narrow">Kom erachter wat een villa op Bali voor jou kan betekenen.</h1>
+      <p class="sub" id="subline">Beantwoord 9 korte vragen en zie direct jouw persoonlijke Bali-profiel: de plek die bij je past, villa's binnen jouw budget en wat het je naar verwachting oplevert.</p>
+      <!-- VSL-player: versie A of B van de video van Julius (bron in CONFIG.vsl.versions) -->
       <div class="player novid" id="player">
         <video id="pv" playsinline preload="metadata"></video>
         <div class="ph"><div><div class="play"><svg width="28" height="28" viewBox="0 0 24 24" fill="#F3EEE3"><path d="M8 5v14l11-7z"/></svg></div>
-        Video van Julius (2 tot 3 minuten)</div></div>
+        <span id="vlabel">Video van Julius</span></div></div>
         <button class="unmute" id="unmute" type="button"></button>
         <button class="bigplay" id="bigplay" type="button" aria-label="Afspelen"></button>
         <div class="vres" id="vres"></div>
@@ -273,7 +293,7 @@
       </div>
       <button class="btn-y" onclick="openQuiz()">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1B2318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>
-        <span class="quizLabel">Vul de Quiz in</span>
+        <span class="quizLabel">Start de quiz</span>
       </button>
       <div class="resume" id="resumeNote" style="display:none">Je was al begonnen. Je gaat verder waar je gebleven was.</div>
       <div class="proof"><span><b>5,0</b> op Google</span><span><b>91</b> Nederlandse kopers begeleid</span></div>
@@ -291,7 +311,7 @@
       <div class="center mt">
         <button class="btn-y" onclick="openQuiz()">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1B2318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>
-          <span class="quizLabel">Vul de Quiz in</span>
+          <span class="quizLabel">Start de quiz</span>
         </button>
       </div>
     </section>
@@ -307,8 +327,8 @@
     </section>
 
     <section class="final">
-      <h2 class="narrow">Klaar om vermogen daadwerkelijk te laten renderen? Boek hieronder een gratis meeting</h2>
-      <div class="mt"><button class="btn-y" id="planBtn" onclick="openQuiz()">Plan een meeting</button></div>
+      <h2 class="narrow">Zie in 2 minuten wat een villa op Bali voor jou kan betekenen</h2>
+      <div class="mt"><button class="btn-y" id="planBtn" onclick="openQuiz()">Start de quiz</button></div>
     </section>
   </div>
 </main>
@@ -321,93 +341,134 @@
     <button class="close" onclick="closeQuiz()" aria-label="Sluiten">&times;</button>
     <div class="progress"><div id="bar"></div></div>
 
-    <div class="step auto" data-step="pain">
-      <h2>Levert je vermogen nu minder op dan je zou willen?</h2>
-      <div class="opts" data-key="pain">
+    <!-- Vraag 1: het motief bepaalt het pad (investeerder of lifestyle) -->
+    <div class="step auto" data-step="motive">
+      <h2>Wat spreekt je het meest aan aan een villa op Bali?</h2>
+      <div class="opts" data-key="motive">
+        <button class="opt" data-v="return">Rendement op mijn vermogen</button>
+        <button class="opt" data-v="spread">Een deel van mijn vermogen buiten Nederland</button>
+        <button class="opt" data-v="ownvilla">Een eigen villa om zelf van te genieten, die zichzelf terugbetaalt</button>
+        <button class="opt" data-v="livelater">Later een deel van het jaar op Bali wonen</button>
+      </div>
+    </div>
+
+    <!-- Vragen 2 tot 4, investeerder -->
+    <div class="step auto" data-step="wealth" data-path="investor">
+      <h2>Waar staat het grootste deel van je vermogen nu?</h2>
+      <div class="opts" data-key="wealth">
+        <button class="opt" data-v="savings">Spaarrekening</button>
+        <button class="opt" data-v="equity">Overwaarde op mijn huis</button>
+        <button class="opt" data-v="bv">In mijn BV</button>
+        <button class="opt" data-v="nlrealestate">Vastgoed in Nederland</button>
+        <button class="opt" data-v="stocks">Aandelen of crypto</button>
+        <button class="opt" data-v="sold">Ik heb net iets verkocht</button>
+      </div>
+    </div>
+
+    <div class="step auto" data-step="bv" data-path="investor">
+      <h2>Ben je ondernemer met een BV?</h2>
+      <div class="opts" data-key="bv">
         <button class="opt" data-v="yes">Ja</button>
         <button class="opt" data-v="no">Nee</button>
       </div>
     </div>
 
-    <div class="step auto" data-step="goal">
-      <h2>Wat wil je vooral bereiken met je vermogen?</h2>
-      <div class="opts" data-key="goal">
-        <button class="opt" data-v="income">Elke maand passief inkomen</button>
-        <button class="opt" data-v="growth">Mijn vermogen laten groeien</button>
-        <button class="opt" data-v="spread">Spreiden buiten Nederland</button>
-        <button class="opt" data-v="later">Een eigen plek op Bali voor later</button>
+    <div class="step auto" data-step="use" data-path="investor">
+      <h2>Wil je de villa ook zelf gebruiken?</h2>
+      <div class="opts" data-key="use">
+        <button class="opt" data-v="none">Nee, puur als investering</button>
+        <button class="opt" data-v="sometimes">Af en toe</button>
+        <button class="opt" data-v="weeks">Meerdere weken per jaar</button>
       </div>
     </div>
 
-    <div class="step" data-step="budget">
-      <h2>Welk bedrag wil je investeren?</h2>
-      <p class="muted">Inclusief een eventuele lening. Een schatting is prima.</p>
-      <div class="slider fields">
-        <div class="sval" id="budgetVal">€ 300.000</div>
-        <input type="range" id="budgetExact" min="0" max="1000" step="1" value="341" aria-label="Investeringsbedrag">
-        <div class="sends"><span>€ 100.000</span><span>€ 2.500.000</span></div>
-      </div>
-      <div class="err" id="err-budget">Kies een bedrag.</div>
-    </div>
-
-    <div class="step auto" data-step="source">
-      <h2>Vanuit welk vermogen wil je investeren?</h2>
-      <div class="opts" data-key="source">
-        <button class="opt" data-v="private">Privévermogen<small>Spaargeld of beleggingen in box 3</small></button>
-        <button class="opt" data-v="company">Vanuit mijn bedrijf<small>Bijvoorbeeld een BV of holding</small></button>
-        <button class="opt" data-v="unsure">Weet ik nog niet<small>Wij rekenen met privévermogen en bespreken de opties</small></button>
+    <!-- Vragen 2 tot 4, lifestyle -->
+    <div class="step auto" data-step="visited" data-path="lifestyle">
+      <h2>Ben je al eens op Bali geweest?</h2>
+      <div class="opts" data-key="visited">
+        <button class="opt" data-v="often">Ja, meerdere keren</button>
+        <button class="opt" data-v="once">Ja, één keer</button>
+        <button class="opt" data-v="never">Nog niet</button>
       </div>
     </div>
 
-    <div class="step" data-step="loan">
-      <h2>Financier je een deel met een lening?</h2>
-      <div class="opts" data-key="loan">
-        <button class="opt" data-v="no">Nee, volledig eigen geld</button>
-        <button class="opt" data-v="yes">Ja, een deel komt uit een lening</button>
-      </div>
-      <div id="loanFields" class="fields" style="display:none">
-        <div class="row">
-          <div><label class="f" for="loanAmount">Bedrag van de lening (€)</label><input type="number" id="loanAmount" min="0" step="5000" placeholder="Bijvoorbeeld 100000"></div>
-          <div><label class="f" for="loanRate">Verwachte rente per jaar (%)</label><input type="number" id="loanRate" min="0" max="20" step="0.1" value="5"></div>
-        </div>
-        <p class="small muted mt">We rekenen met aflossingsvrij: alleen de rente gaat van je opbrengst af.</p>
-      </div>
-      <div class="err" id="err-loan">Vul het leenbedrag in (lager dan je budget).</div>
-    </div>
-
-    <div class="step auto" data-step="live">
-      <h2>Wat zijn je plannen?</h2>
-      <div class="opts" data-key="live">
-        <button class="opt" data-v="nl">Ik blijf in Nederland wonen</button>
-        <button class="opt" data-v="bali">Ik wil (op termijn) op Bali of Lombok wonen</button>
-        <button class="opt" data-v="unsure">Weet ik nog niet</button>
+    <div class="step auto" data-step="weeks" data-path="lifestyle">
+      <h2>Hoeveel weken per jaar zou je de villa zelf willen gebruiken?</h2>
+      <div class="opts" data-key="weeks">
+        <button class="opt" data-v="1-2">1 tot 2</button>
+        <button class="opt" data-v="3-4">3 tot 4</button>
+        <button class="opt" data-v="5-8">5 tot 8</button>
+        <button class="opt" data-v="8+">Meer dan 8</button>
       </div>
     </div>
 
-    <div class="step auto" data-step="use">
-      <h2>Wil je zelf in de villa verblijven?</h2>
-      <div class="opts" data-key="ownWeeks">
-        <button class="opt" data-v="0">Nee, puur als investering</button>
-        <button class="opt" data-v="2">Ja, 1 tot 2 weken per jaar</button>
-        <button class="opt" data-v="4">Ja, 3 tot 4 weken per jaar</button>
-        <button class="opt" data-v="8">Ja, langer dan een maand</button>
+    <div class="step auto" data-step="vibe" data-path="lifestyle">
+      <h2>Welke sfeer past bij jou?</h2>
+      <div class="opts" data-key="vibe">
+        <button class="opt" data-v="cliffs">Kliffen, surf en uitzicht</button>
+        <button class="opt" data-v="lively">Restaurants en levendigheid</button>
+        <button class="opt" data-v="quiet">Rust, rijstvelden en strand</button>
+        <button class="opt" data-v="unsure">Dat weet ik nog niet</button>
       </div>
     </div>
 
-    <div class="step" data-step="name">
-      <h2>Wat is je voornaam?</h2>
-      <p class="muted">Dan maken we je berekening persoonlijk.</p>
-      <div class="fields"><input type="text" id="first" autocomplete="given-name" placeholder="Voornaam"></div>
-      <div class="err" id="err-name">Vul je voornaam in.</div>
+    <!-- Kort fragment vlak voor de budgetvraag (bron per pad in CONFIG.clips) -->
+    <div class="step" data-step="clip">
+      <h2 id="clipTitle"></h2>
+      <div class="clip" id="clipBox"></div>
+    </div>
+
+    <!-- Vragen 5 tot 9, voor iedereen -->
+    <div class="step auto" data-step="budget">
+      <h2>Welk bedrag zou je willen investeren?</h2>
+      <div class="opts" data-key="budget">
+        <button class="opt" data-v="lt50">Minder dan €50.000</button>
+        <button class="opt" data-v="50-100">€50.000 tot €100.000</button>
+        <button class="opt" data-v="100-250">€100.000 tot €250.000</button>
+        <button class="opt" data-v="250-500">€250.000 tot €500.000</button>
+        <button class="opt" data-v="500-1m">€500.000 tot €1 miljoen</button>
+        <button class="opt" data-v="1m+">Meer dan €1 miljoen</button>
+      </div>
+    </div>
+
+    <div class="step auto" data-step="timing">
+      <h2>Wanneer zou je willen starten?</h2>
+      <div class="opts" data-key="timing">
+        <button class="opt" data-v="3m">Binnen 3 maanden</button>
+        <button class="opt" data-v="1y">Binnen een jaar</button>
+        <button class="opt" data-v="orient">Ik oriënteer me nog</button>
+      </div>
+    </div>
+
+    <div class="step auto" data-step="decide">
+      <h2>Beslis je alleen of samen?</h2>
+      <div class="opts" data-key="decide">
+        <button class="opt" data-v="alone">Alleen</button>
+        <button class="opt" data-v="partner">Samen met mijn partner</button>
+        <button class="opt" data-v="bizpartner">Samen met een zakenpartner</button>
+      </div>
+    </div>
+
+    <div class="step auto" data-step="doubt">
+      <h2>Wat is op dit moment je grootste twijfel?</h2>
+      <div class="opts" data-key="doubt">
+        <button class="opt" data-v="distance">De afstand</button>
+        <button class="opt" data-v="legal">Of het juridisch klopt</button>
+        <button class="opt" data-v="tax">Belasting</button>
+        <button class="opt" data-v="return">Of het rendement echt is</button>
+        <button class="opt" data-v="start">Ik weet niet waar ik moet beginnen</button>
+      </div>
     </div>
 
     <div class="step" data-step="contact">
-      <h2>Waar mogen we je berekening naartoe sturen?</h2>
-      <p class="muted">Op de volgende pagina zie je direct je verwachte inkomen. We mailen je ook een kopie van je berekening.</p>
+      <h2>Waar mogen we je Bali-profiel naartoe sturen?</h2>
+      <p class="muted">Op de volgende pagina zie je direct je profiel. We mailen je ook een kopie.</p>
       <div class="fields">
+        <label class="f" for="first">Naam</label>
+        <input type="text" id="first" autocomplete="name" placeholder="Voor- en achternaam">
         <label class="f" for="email">E-mailadres</label>
         <input type="email" id="email" autocomplete="email" placeholder="naam@voorbeeld.nl">
-        <label class="f" for="phone">Telefoonnummer</label>
+        <label class="f" for="phone">Telefoonnummer (WhatsApp)</label>
         <div class="tel">
           <select id="cc" aria-label="Landcode">
             <option value="+31">🇳🇱 +31</option>
@@ -420,13 +481,9 @@
           </select>
           <input type="tel" id="phone" autocomplete="tel-national" placeholder="6 12345678">
         </div>
-        <label class="check"><input type="checkbox" id="consent"> Ik ga akkoord dat The Bali Houses contact met mij opneemt over deze berekening.</label>
+        <label class="check"><input type="checkbox" id="consent"> Ik ga akkoord dat The Bali Houses contact met mij opneemt over mijn Bali-profiel.</label>
       </div>
-      <div class="err" id="err-contact">Vul een geldig e-mailadres en telefoonnummer in en geef akkoord.</div>
-    </div>
-
-    <div class="step" data-step="result">
-      <div id="resultBox"></div>
+      <div class="err" id="err-contact">Vul je naam, een geldig e-mailadres en telefoonnummer in en geef akkoord.</div>
     </div>
 
     <div class="nav">
@@ -441,35 +498,82 @@
    CONFIG: alles wat The Bali Houses zelf wil kunnen bijstellen staat hier.
    ========================================================================= */
 const CONFIG = {
+  // Welke versie deze pagina standaard is. ?v=a of ?v=b in de URL gaat voor.
+  version: "a",
+
   // Make.com webhook: maakt de lead aan in ClickUp, zet het contact in ActiveCampaign
-  // en mailt de berekening. Leeg = niets versturen (prototype).
+  // en mailt het Bali-profiel. Leeg = niets versturen (prototype).
   webhookUrl: "",
   booking: {
-    julius: "https://thebalihouses.com/contact",   // budget boven drempel
-    agent:  "https://thebalihouses.com/contact",   // overige gekwalificeerde leads
+    julius: "https://thebalihouses.com/contact",   // budget meer dan €1 miljoen
+    agent:  "https://thebalihouses.com/contact",   // €100.000 tot €1 miljoen (en €50.000 tot €100.000 als ze toch willen bellen)
   },
-  ebookUrl: "https://thebalihouses.com",
+  // Checklist "Waar je op let voordat je op Bali koopt" voor budgetten onder €100.000
+  checklistUrl: "",
 
   /* VSL-VIDEO bovenaan de pagina (speler in Vidalytics-stijl)
-     - src: Cloudflare Stream Video ID (met customerCode) of een volledige .mp4/.m3u8-URL. Leeg = placeholder.
-       Kwaliteit kiezen (1080p/720p/...) werkt alleen met HLS (.m3u8, zoals Cloudflare Stream);
-       een losse .mp4 heeft maar één resolutie.
+     - versions: per versie een Cloudflare Stream Video ID (met customerCode) of een volledige .mp4/.m3u8-URL.
+       a = hoofdstuk 1 tot 7, b = eigen opening en hoofdstuk 3 tot 7. Leeg = placeholder (of de testvideo als demo aan staat).
      - demo: zolang src leeg is een testvideo tonen. Zet op false voor de placeholder.
-     - rapidEngage: voortgangsbalk loopt aan het begin sneller en aan het eind trager,
-       zodat de video korter voelt. 1 = gewone balk, 1.5 tot 2 = duidelijk sneller begin.
+     - rapidEngage: voortgangsbalk loopt aan het begin sneller en aan het eind trager.
      - resume: terugkerende kijker krijgt "Verder kijken" of "Opnieuw beginnen". */
   vsl: {
-    src: "",
+    versions: {
+      a: { src: "", label: "Video van Julius (ongeveer 8 minuten)" },
+      b: { src: "", label: "Video van Julius (ongeveer 6 minuten)" }
+    },
     customerCode: "",
     demo: true,
     rapidEngage: 1.8,
     resume: true
   },
-  autoOpenQuiz: true,          // quiz opent als popup na het laden
-  autoOpenDelay: 5000,         // na 5 seconden
+  // Kort fragment (15 tot 20 seconden) vlak voor de budgetvraag. Volledige .mp4-URL. Leeg = placeholder.
+  clips: {
+    investor:  { src: "", title: "Zo ziet een beheerrapport van een klant eruit", label: "Fragment uit het bewijs-hoofdstuk (15 tot 20 seconden)" },
+    lifestyle: { src: "", title: "Loop even mee door een villa", label: "Rondleiding door een villa (15 tot 20 seconden)" }
+  },
+  autoOpenQuiz: false,         // de video eindigt met "klik op de knop", dus de quiz opent niet vanzelf
+  autoOpenDelay: 5000,
   resumeDelay: 1500,           // terugkerende bezoeker die al begonnen was: popup sneller terug
   thankYouUrl: "bedankt.html", // pagina na het inplannen van het gesprek (FAQ-video's)
-  routing: { minBudget: 50000, juliusFrom: 1000000 },
+
+  // Budgetvraag: per antwoord het bedrag waarmee we rekenen en de vervolgstap.
+  // route: julius = gesprek met Julius, agent = gesprek van 20 minuten met een adviseur,
+  // nurture = profiel per e-mail plus checklist (met optie om te bellen), checklist = alleen checklist en e-mails.
+  budgets: {
+    "lt50":    { label:"minder dan €50.000",       amount: 0,       route:"checklist" },
+    "50-100":  { label:"€50.000 tot €100.000",     amount: 0,       route:"nurture" },
+    "100-250": { label:"€100.000 tot €250.000",    amount: 175000,  route:"agent" },
+    "250-500": { label:"€250.000 tot €500.000",    amount: 375000,  route:"agent" },
+    "500-1m":  { label:"€500.000 tot €1 miljoen",  amount: 750000,  route:"agent" },
+    "1m+":     { label:"meer dan €1 miljoen",      amount: 1250000, route:"julius" }
+  },
+  // Eigen gebruik in weken per jaar, per antwoord
+  ownWeeks: { none:0, sometimes:2, weeks:4, "1-2":2, "3-4":4, "5-8":6, "8+":10 },
+  weeksText: { "1-2":"1 tot 2", "3-4":"3 tot 4", "5-8":"5 tot 8", "8+":"meer dan 8" },
+
+  // Gebied bij "Welke sfeer past bij jou?" (lifestyle). Eerste voorstel uit het werkblad:
+  // pas aan naar de gebieden waar compliant projecten zijn. photos = lijst met afbeeldings-URL's.
+  areas: {
+    cliffs: { name:"Uluwatu en Bingin", text:"", photos:[] },
+    lively: { name:"Canggu en Pererenan", text:"", photos:[] },
+    quiet:  { name:"Seseh en de kust richting Kedungu", text:"", photos:[] },
+    unsure: { name:"Uluwatu en Bingin", text:"", photos:[] }   // "Dat weet ik nog niet": gebied met de beste villa-match voor het budget
+  },
+  // 2 of 3 villa's per budget. Lege lijst = placeholders.
+  // Per villa: { name, area, price, beds, photo, url }
+  villas: {
+    "100-250": [], "250-500": [], "500-1m": [], "1m+": []
+  },
+  // Bewijs, investeerder: een echt beheerrapport dat past bij het budget (cijfers uit hoofdstuk 6 van de VSL)
+  proofInvestor: {
+    "100-250": { title:"Villa met één slaapkamer in Uluwatu", text:"In de afgelopen 12 maanden ruim €20.000 netto voor de eigenaar. Dat is 12,1% op de aankoopprijs.", img:"" },
+    "250-500": { title:"Villa in Uluwatu, aankoopprijs €387.000", text:"92% bezetting over 12 maanden en ruim €42.000 netto. Dat is 10,9% op de aankoopprijs.", img:"" },
+    "500-1m":  null,
+    "1m+":     null
+  },
+  // Bewijs, lifestyle: een klant die de villa zelf gebruikt en de rest van het jaar verhuurt
+  proofLifestyle: null,   // { title, text, img }
 
   // Google reviews: vervang door 6 echte reviews (naam, tekst). Lege tekst = placeholder.
   reviews: [
@@ -491,27 +595,29 @@ const CONFIG = {
   ],
   faq: [
     ["Hoe betrouwbaar is de berekening uit de quiz?",
-     "De cijfers zijn gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden, met een voorzichtig, verwacht en sterk scenario. Het is een schatting om te zien of investeren op Bali of Lombok bij jou past. In een gesprek rekenen we met de cijfers van concrete projecten."],
-    ["Mag ik als Nederlander vastgoed kopen op Bali of Lombok?",
+     "De cijfers zijn gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden, met een laag, midden en hoog scenario. Het is een schatting om te zien of een villa op Bali bij jou past. In een gesprek rekenen we met de cijfers van concrete projecten."],
+    ["Mag ik als Nederlander vastgoed kopen op Bali?",
      "Ja. Als buitenlander koop je in Indonesië geen grond in eigendom, maar je kunt een villa op leasehold (erfpacht) in je eigen naam kopen, of via een Indonesisch bedrijf (PT PMA). Wij adviseren welke route bij jouw situatie past en begeleiden de aankoop via een notaris."],
     ["Leasehold of freehold: wat is beter?",
      "Freehold is voor buitenlanders niet direct beschikbaar. Leasehold geeft je het gebruiksrecht voor een vaste periode, vaak 25 jaar met een optie tot verlenging. Belangrijk is dat de looptijd, verlenging en prijs goed in het contract staan. Dat controleren wij in de due diligence."],
     ["Hoe zit het met belasting?",
      "Bij aankoop in privénaam werkt de villa via een lokale beheermaatschappij. Over wat naar jou wordt uitbetaald wordt 10% Indonesische belasting ingehouden. Volgens het belastingverdrag tussen Nederland en Indonesië is Indonesië heffingsbevoegd over het vastgoed. Investeer je vanuit je holding, dan koopt een Indonesische PT PMA de villa. Die betaalt 11% winstbelasting en de winst blijft in de structuur, tot je die privé uitkeert en box 2 betaalt."],
+    ["Kan ik de villa ook zelf gebruiken?",
+     "Ja. Je blokkeert de weken dat je zelf wilt komen, en de rest van het jaar wordt de villa verhuurd. Hoe vaker je zelf komt, zeker in het hoogseizoen, hoe lager de inkomsten."],
     ["Ik woon in Nederland. Hoe werkt de villa op afstand?",
      "Een beheermaatschappij regelt de verhuur, gasten, schoonmaak en onderhoud. Jij ontvangt de netto opbrengst op je Nederlandse rekening. Wij blijven na de aankoop je vaste aanspreekpunt op Bali."],
     ["Hoe verdienen jullie geld?",
      "Eerlijk antwoord: op papier verdienen wij meer als je koopprijs hoger ligt. Toch onderhandelen we voor de laagste prijs, omdat tevreden kopers ons doorverwijzen. Sommige ontwikkelaars betalen ons een commissie; dat staat altijd in de contracten."],
-    ["Wat kost een meeting?",
-     "Niets. Het gesprek duurt 30 minuten, via video, en je zit nergens aan vast."]
+    ["Wat kost een gesprek?",
+     "Niets. Het gesprek is via video en je zit nergens aan vast."]
   ],
 
   // Gemiddelden uit de TBH-berekeningen (Yara 2 en 4 bed, Bingin 2 en 3 bed,
   // No Rush Secret 1 bed, Salina 1 bed). Bruto omzet als % van de aankoopprijs.
   scenarios: {
-    low:  { label:"Voorzichtig", grossYield:0.2105, occupancy:0.764 },
-    mid:  { label:"Verwacht",    grossYield:0.2522, occupancy:0.784 },
-    high: { label:"Sterk",       grossYield:0.2903, occupancy:0.808 }
+    low:  { label:"Laag",   grossYield:0.2105, occupancy:0.764 },
+    mid:  { label:"Midden", grossYield:0.2522, occupancy:0.784 },
+    high: { label:"Hoog",   grossYield:0.2903, occupancy:0.808 }
   },
   buildM2PerEuro: 0.00052,
   costs: { ota:0.16, management:0.15, pb1:0.10, runningPerM2:55, notary:0.01, tbhFee:0.015, dueDiligence:8000000/19400, ptpma:3600 },
@@ -522,44 +628,34 @@ const CONFIG = {
     vpbLow: 0.19, vpbHigh: 0.258, vpbBracket: 200000, // conservatief: Vpb zonder verrekening
     box3Rate: 0.36, box3Savings: 0.0128, box3Other: 0.06
   },
-  nl: { savingsRate: 0.015, rentalNetYield: 0.035 },
-  angles: {
-    box3:    { h:"Je betaalt box 3 over geld dat bijna niets oplevert. Wat zou het op Bali opleveren?",
-               s:"Reken in 2 minuten uit wat jouw spaargeld als villa op Bali of Lombok netto oplevert, na alle kosten en belastingen, en wat je in box 3 laat liggen." },
-    verkocht:{ h:"Je hebt vastgoed verkocht. Waar laat je het geld zonder dat box 3 je rendement opeet?",
-               s:"Zie direct wat dat bedrag als villa op Bali of Lombok netto per jaar oplevert, vergeleken met opnieuw investeren in Nederland." },
-    afstand: { h:"Investeren op Bali terwijl je gewoon in Nederland woont: zo ziet dat er in cijfers uit",
-               s:"Wij regelen de aankoop, de structuur en het beheer ter plekke. Reken eerst uit wat het jou oplevert." },
-    // Google Ads: één variant per advertentiegroep (campagne A | Coliseum | NL).
-    // De kop herhaalt Headline 1 van de advertentie. Final URL: /quiz?angle=<naam>
-    "huis-kopen-bali": { h:"Huis kopen op Bali? Lees eerst wat het je netto oplevert.",
-               s:"Beantwoord 7 korte vragen en zie wat een huis op Bali of Lombok jou per jaar oplevert, na alle kosten en belasting. In het gesprek lopen we ook de fouten door die Nederlanders pas na de koop ontdekken." },
-    "huis-te-koop-bali": { h:"Huis te koop op Bali? Lees eerst wat het je netto oplevert.",
-               s:"Beantwoord 7 korte vragen en zie wat een huis op Bali of Lombok jou per jaar oplevert, na alle kosten en belasting. Daarna laten we je 3 projecten zien die dat kunnen halen." },
-    "woning-kopen-bali": { h:"Woning kopen op Bali? Lees eerst wat die je netto oplevert.",
-               s:"Beantwoord 7 korte vragen en zie wat een woning op Bali of Lombok jou per jaar oplevert, na alle kosten en belasting. In het gesprek lopen we ook de fouten door die Nederlanders pas na de koop ontdekken." },
-    "villa-kopen-bali": { h:"Villa kopen op Bali? Zie eerst wat een villa echt oplevert.",
-               s:"Bruto op de brochure is niet netto in je portemonnee. Beantwoord 7 korte vragen en wij rekenen uit wat een villa jou per jaar oplevert, na beheer, kosten en belasting." },
-    "regels-huis-kopen-bali": { h:"De regels voor een huis kopen op Bali, en wat het jou oplevert",
-               s:"Eigendom, PT PMA of privé, verhuur en belasting: in 7 vragen zie je welke route voor jou geldt en wat je er netto aan overhoudt." },
-    "makelaar-bali": { h:"Nederlandse makelaar op Bali die alleen voor jou werkt",
-               s:"Een makelaar werkt voor de verkoper. Wij werken alleen voor jou, van gesprek tot sleutel. Beantwoord 7 vragen en zie wat een villa jou oplevert en welke projecten daarbij passen." }
-  }
+  nl: { savingsRate: 0.015, rentalNetYield: 0.035 }
 };
 
 /* ============================ state & helpers ============================ */
-const A = { pain:null, goal:null, source:null, loan:null, live:null, ownWeeks:null };
-const FIELDS = ['first','budgetExact','loanAmount','loanRate','email','cc','phone'];
+const A = { motive:null, wealth:null, bv:null, use:null, visited:null, weeks:null, vibe:null, budget:null, timing:null, decide:null, doubt:null };
+const FIELDS = ['first','email','cc','phone'];
 const steps = [...document.querySelectorAll('.step')];
-const QUESTIONS = steps.findIndex(s=>s.dataset.step==='result'); // aantal vraagstappen voor de voortgangsbalk
+const byName = n => steps.find(s=>s.dataset.step===n);
+const PATH_OF = { return:'investor', spread:'investor', ownvilla:'lifestyle', livelater:'lifestyle' };
+const path = () => PATH_OF[A.motive] || 'investor';
+// de stappen van het gekozen pad, in volgorde
+const flow = () => steps.filter(s=>!s.dataset.path || s.dataset.path===path()).map(s=>s.dataset.step);
 let lastInput = null, lastRoute = null;
-let cur = 0;
+let cur = 0;   // index in flow()
 const eur = n => new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(n));
 const pct = n => (n*100).toLocaleString('nl-NL',{maximumFractionDigits:1})+'%';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const KEY = 'tbh_quiz_v2';
+const VERSION = (['a','b'].includes(params.get('v')) ? params.get('v') : CONFIG.version);
+const KEY = 'tbh_broad_quiz_' + VERSION;
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// meetpunten naar Google Tag Manager / GA4, Meta Pixel en Clarity (alleen als die op de pagina staan)
+function track(name, data={}){
+  data = { version:VERSION, ...data };
+  try{ window.dataLayer && window.dataLayer.push({ event:name, ...data }); }catch(e){}
+  try{ window.fbq && window.fbq('trackCustom', name, data); }catch(e){}
+  try{ window.clarity && window.clarity('event', name); }catch(e){}
+}
 
 /* --- voortgang bewaren: sluiten met X behoudt de antwoorden --- */
 function save(extra){
@@ -576,15 +672,11 @@ function restore(d){
     const v = A[g.dataset.key];
     g.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel', v!=null && o.dataset.v===String(v)));
   });
-  $('loanFields').style.display = A.loan==='yes'?'block':'none';
-  cur = Math.min(d.cur||0, QUESTIONS-1);
+  cur = Math.min(d.cur||0, flow().length-1);
 }
 
 /* --- pagina opbouwen --- */
 (function init(){
-  const a = CONFIG.angles[params.get('angle')];
-  if(a){ $('headline').textContent = a.h; $('subline').textContent = a.s; }
-
   $('reviews').innerHTML = CONFIG.reviews.map(r=>{
     const ph = !r.text;
     return `<div class="rev ${ph?'ph':''}"><div class="stars">★★★★★</div>
@@ -601,12 +693,13 @@ function restore(d){
   }));
 
   $('faq').innerHTML = CONFIG.faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  $('vlabel').textContent = CONFIG.vsl.versions[VERSION].label;
 
   const d = load();
-  if(d && d.done && d.done.input){ restore(d); renderResults(d.done.input, d.done.route); return; }
+  if(d && d.done && d.done.input){ restore(d); renderResults(d.done.input); return; }
   let resuming = false;
-  if(d){ restore(d); if(cur>0 || d.f && d.f.first){ resuming = true; markResume(); } }
-  if(CONFIG.autoOpenQuiz) setTimeout(()=>{ if(!$('modal').classList.contains('open') && $('results').style.display!=='block') openQuiz(); }, resuming ? CONFIG.resumeDelay : CONFIG.autoOpenDelay);
+  if(d){ restore(d); if(cur>0){ resuming = true; markResume(); } }
+  if(CONFIG.autoOpenQuiz || resuming) setTimeout(()=>{ if(!$('modal').classList.contains('open') && $('results').style.display!=='block') openQuiz(); }, resuming ? CONFIG.resumeDelay : CONFIG.autoOpenDelay);
 })();
 
 /* --- quiz interactie --- */
@@ -616,57 +709,59 @@ document.querySelectorAll('.opts').forEach(g=>{
     g.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
     b.classList.add('sel');
     A[g.dataset.key] = b.dataset.v;
-    if(g.dataset.key==='loan'){ $('loanFields').style.display = b.dataset.v==='yes'?'block':'none'; save(); if(b.dataset.v==='no') setTimeout(next,180); return; }
     save(); setTimeout(next,180);
   });
 });
-$('budgetExact').addEventListener('input',()=>{ $('budgetVal').textContent = eur(budget()); save(); });
 FIELDS.forEach(id=>$(id).addEventListener('input',()=>save()));
 $('consent').addEventListener('change',()=>save());
 
-function openQuiz(){ $('modal').classList.add('open'); document.body.style.overflow='hidden'; show(cur); }
+let started = false;
+function openQuiz(){
+  $('modal').classList.add('open'); document.body.style.overflow='hidden'; try{ VP.pause(); }catch(e){} show(cur);
+  if(!started){ started = true; track('quiz_start'); }
+}
 function closeQuiz(){
   $('modal').classList.remove('open'); document.body.style.overflow='';
-  if(cur>=QUESTIONS){ if(lastInput) renderResults(lastInput, lastRoute); return; }
-  save(); if(cur>0 || $('first').value) markResume();
+  stopClip(); save(); if(cur>0) markResume();
 }
 document.addEventListener('keydown',e=>{
   if(!$('modal').classList.contains('open')) return;
   if(e.key==='Escape') closeQuiz();
-  if(e.key==='Enter' && cur<QUESTIONS){ e.preventDefault(); next(); }
+  if(e.key==='Enter'){ e.preventDefault(); next(); }
 });
 function show(i){
-  cur=i; steps.forEach((s,k)=>s.classList.toggle('active',k===i));
-  $('budgetVal').textContent = eur(budget());
-  const done = i>=QUESTIONS, auto = steps[i].classList.contains('auto');
-  $('bar').parentElement.style.display = done ? 'none' : '';
-  $('bar').style.width = ((i+1)/QUESTIONS*100)+'%';
-  document.querySelector('.nav').style.display = done ? 'none' : 'flex';
+  const f = flow(); cur = Math.max(0, Math.min(i, f.length-1));
+  const name = f[cur], el = byName(name);
+  steps.forEach(s=>s.classList.toggle('active', s===el));
+  const auto = el.classList.contains('auto');
+  $('bar').style.width = ((cur+1)/f.length*100)+'%';
   document.querySelector('.nav').classList.toggle('center-back', auto);
-  $('backBtn').style.visibility = i===0?'hidden':'visible';
+  $('backBtn').style.visibility = cur===0?'hidden':'visible';
   $('nextBtn').style.display = auto ? 'none' : '';
-  $('nextBtn').textContent = i===QUESTIONS-1 ? 'Bereken mijn inkomen' : 'Volgende';
+  $('nextBtn').textContent = name==='contact' ? 'Bekijk mijn Bali-profiel' : name==='clip' ? 'Verder' : 'Volgende';
   document.querySelectorAll('.err').forEach(e=>e.style.display='none');
-  const inp = steps[i].querySelector('input'); if(inp && window.innerWidth>640) setTimeout(()=>inp.focus(),50);
-  if(!done) save();
+  if(name==='clip') playClip(); else stopClip();
+  const inp = el.querySelector('input'); if(inp && window.innerWidth>640) setTimeout(()=>inp.focus(),50);
+  save();
 }
 function prev(){ if(cur>0) show(cur-1); }
-/* slider: 0..1000 loopt logaritmisch van € 100.000 tot € 2.500.000, zodat de lagere bedragen meer ruimte krijgen */
-const BMIN=100000, BMAX=2500000;
-function budget(){ const p=+$('budgetExact').value/1000; const v=BMIN*Math.pow(BMAX/BMIN,p); const st=v<500000?5000:v<1000000?10000:25000; return Math.min(BMAX,Math.max(BMIN,Math.round(v/st)*st)); }
 function validate(){
-  const s = steps[cur].dataset.step, fail = id=>{$(id).style.display='block';return false;};
-  if(s==='pain' || s==='goal') return !!A[s];
-  if(s==='name') return !!$('first').value.trim() || fail('err-name');
-  if(s==='contact') return (/^\S+@\S+\.\S+$/.test($('email').value.trim()) && $('phone').value.replace(/\D/g,'').length>=6 && $('consent').checked) || fail('err-contact');
-  if(s==='budget') return budget()>0 || fail('err-budget');
-  if(s==='source') return !!A.source;
-  if(s==='loan'){ if(!A.loan) return false; if(A.loan==='yes'){ const l=+$('loanAmount').value; return (l>0 && l<budget()) || fail('err-loan'); } return true; }
-  if(s==='live') return !!A.live;
-  if(s==='use') return A.ownWeeks!==null;
-  return true;
+  const s = flow()[cur], fail = id=>{$(id).style.display='block';return false;};
+  if(s==='contact') return ($('first').value.trim().length>1 && /^\S+@\S+\.\S+$/.test($('email').value.trim()) && $('phone').value.replace(/\D/g,'').length>=6 && $('consent').checked) || fail('err-contact');
+  if(s==='clip') return true;
+  return A[s]!=null;
 }
-function next(){ if(cur>=QUESTIONS || !validate()) return; if(cur<QUESTIONS-1) show(cur+1); else finish(); }
+function next(){ if(!validate()) return; const f = flow(); if(cur<f.length-1) show(cur+1); else finish(); }
+
+/* --- fragment vlak voor de budgetvraag --- */
+function playClip(){
+  const c = CONFIG.clips[path()];
+  $('clipTitle').textContent = c.title;
+  if(!c.src){ $('clipBox').innerHTML = `<div class="ph"><div><div class="play"><svg width="28" height="28" viewBox="0 0 24 24" fill="#F3EEE3"><path d="M8 5v14l11-7z"/></svg></div>${esc(c.label)}</div></div>`; return; }
+  if(!$('clipBox').querySelector('video')) $('clipBox').innerHTML = `<video src="${esc(c.src)}" playsinline controls autoplay></video>`;
+  track('quiz_clip', { path:path() });
+}
+function stopClip(){ const v = $('clipBox').querySelector('video'); if(v) v.pause(); }
 
 /* ============================== calculation ============================== */
 function villaType(price){
@@ -680,13 +775,12 @@ function vpb(x){ const t=CONFIG.tax; if(x<=0) return 0; return Math.min(x,t.vpbB
 
 function calc(input){
   const C=CONFIG.costs, T=CONFIG.tax;
-  const total = input.budget;
+  const total = input.amount;
   const price = (total - C.dueDiligence) / (1 + C.notary + C.tbhFee);
   const purchaseCosts = total - price;
   const m2 = price * CONFIG.buildM2PerEuro;
-  const loan = input.loan, interest = loan * input.rate;
-  const ownMoney = total - loan;
-  const route = input.source==='company' ? 'company' : 'private';
+  const ownMoney = total;
+  const route = input.bv==='yes' ? 'company' : 'private';
   const useShare = input.ownWeeks*7/365;
   const out = {};
   for(const [k,s] of Object.entries(CONFIG.scenarios)){
@@ -698,210 +792,212 @@ function calc(input){
     const ptpma = route==='company' ? C.ptpma : 0; // jaarlijkse kosten PT PMA (boekhouding, aangiftes), aftrekbaar vóór de 11%
     const netBeforeTax = gross - ota - mgmt - pb1 - running - ptpma;
     const withholding = Math.max(0, netBeforeTax) * (route==='company' ? T.idCorporate : T.idWithholding);
-    const afterId = netBeforeTax - withholding;
-    const afterInterest = afterId - interest;
-    const nlTax = route==='company' ? 0 : afterInterest * T.nlPrivateOnBali; // holding: winst blijft in de PT PMA, box 2 pas bij uitkering
-    const net = afterInterest - nlTax;
+    const net = netBeforeTax - withholding;
     out[k] = { label:s.label, occupancy:s.occupancy, adr, grossFull, ownUse, gross, ota, mgmt, pb1, running, ptpma,
-               netBeforeTax, withholding, interest, nlTax, net, monthly:net/12,
-               yieldOwn: net/ownMoney, yieldPrice: afterId/price };
+               netBeforeTax, withholding, net, monthly:net/12, yieldOwn: net/ownMoney };
   }
-  let nlSavings, nlRental;
-  if(route==='company'){
-    nlSavings = ownMoney*CONFIG.nl.savingsRate; nlSavings -= vpb(nlSavings);
-    nlRental = ownMoney*CONFIG.nl.rentalNetYield; nlRental -= vpb(nlRental);
-  } else {
-    nlSavings = ownMoney*CONFIG.nl.savingsRate - ownMoney*T.box3Savings*T.box3Rate;
-    nlRental  = ownMoney*CONFIG.nl.rentalNetYield - ownMoney*T.box3Other*T.box3Rate;
-  }
-  return { total, price, purchaseCosts, m2, loan, interest, ownMoney, route, villa:villaType(price), s:out, nlSavings, nlRental };
+  let nlSavings;
+  if(route==='company'){ nlSavings = ownMoney*CONFIG.nl.savingsRate; nlSavings -= vpb(nlSavings); }
+  else nlSavings = ownMoney*CONFIG.nl.savingsRate - ownMoney*T.box3Savings*T.box3Rate;
+  return { total, price, purchaseCosts, m2, ownMoney, route, villa:villaType(price), s:out, nlSavings };
 }
 
 /* ============================== results UI =============================== */
 function finish(){
+  const b = CONFIG.budgets[A.budget];
+  const p = path();
   const input = {
     first:$('first').value.trim(), email:$('email').value.trim(),
     phone:($('cc').value==='+'?'':$('cc').value+' ')+$('phone').value.trim(),
-    pain:A.pain, goal:A.goal,
-    budget:budget(), source:A.source, loan:A.loan==='yes'?+$('loanAmount').value:0, rate:A.loan==='yes'?(+$('loanRate').value||0)/100:0,
-    live:A.live, ownWeeks:+A.ownWeeks
+    ...A, path:p, amount:b.amount,
+    bv: p==='investor' ? A.bv : 'no',
+    ownWeeks: CONFIG.ownWeeks[p==='investor' ? A.use : A.weeks] || 0
   };
-  const route = input.budget < CONFIG.routing.minBudget ? 'ebook' : input.budget >= CONFIG.routing.juliusFrom ? 'julius' : 'agent';
-  const r = route==='ebook'?null:calc(input);
-  sendLead(input, route, r);
-  save({ done:{input, route} });
-  lastInput = input; lastRoute = route;
-  $('resultBox').innerHTML = route==='ebook' ? popupEbook(input) : popupResult(input, r);
-  show(QUESTIONS);
-}
-
-/* --- uitkomst in de popup: inkomen tonen en direct naar de agenda --- */
-function popupResult(i, r){
-  const m=r.s.mid;
-  return `<div class="res">
-    <p class="lead">${esc(i.first)}, met ${eur(r.total)} kun je met een villa op Bali verwachten:</p>
-    <div class="big">${eur(m.net)}</div>
-    <p class="per">netto per jaar, dat is ${eur(m.monthly)} per maand</p>
-    <p class="range">Na alle kosten en belastingen. Bandbreedte ${eur(r.s.low.net)} tot ${eur(r.s.high.net)} per jaar.</p>
-    <div class="cmp">
-      <div class="hl"><b>${eur(m.net)}</b>Villa op Bali</div>
-      <div><b>${eur(r.nlRental)}</b>Verhuurwoning NL</div>
-      <div><b>${eur(r.nlSavings)}</b>Spaarrekening NL</div>
-    </div>
-    <h2 class="cta-t">Bekijk 3 beschikbare projecten die dit rendement kunnen behalen</h2>
-    <button class="go" onclick="openBooking()">Plan een gesprek</button>
-    <button class="skip" onclick="closeQuiz()">Eerst mijn volledige berekening bekijken</button>
-  </div>`;
-}
-function popupEbook(i){
-  return `<div class="res">
-    <h2>${esc(i.first)}, bedankt voor je antwoorden</h2>
-    <p class="muted">Met een budget onder de ${eur(CONFIG.routing.minBudget)} is een eigen villa nog niet haalbaar: onze projecten beginnen rond de ${eur(100000)} inclusief kosten. In ons e-book lees je hoe investeren op Bali werkt.</p>
-    <a class="go" href="${CONFIG.ebookUrl}" target="_blank" rel="noopener">Download het e-book</a>
-  </div>`;
+  const r = b.amount ? calc(input) : null;
+  sendLead(input, b.route, r);
+  try{ window.fbq && window.fbq('track','Lead'); }catch(e){}
+  track('quiz_complete', { path:p, budget:A.budget, route:b.route });
+  save({ done:{input} });
+  $('modal').classList.remove('open'); document.body.style.overflow='';
+  renderResults(input);
 }
 function markResume(){ $('resumeNote').style.display='block'; document.querySelectorAll('.quizLabel').forEach(l=>l.textContent='Ga verder met de quiz'); }
 
 /* ---------------------------------------------------------------------------
    AGENDA: hier koppelt de developer de eigen booking-tool (popup).
-   lastInput bevat voornaam, e-mail, telefoon en alle antwoorden; lastRoute is
-   'julius' (budget vanaf CONFIG.routing.juliusFrom) of 'agent'.
-   Tot die tijd opent de knop de contactpagina uit CONFIG.booking.
+   lastInput bevat naam, e-mail, telefoon en alle antwoorden; lastRoute is
+   'julius', 'agent' of 'nurture'. Tot die tijd opent de knop de contactpagina uit CONFIG.booking.
+   Bij "samen met mijn partner" moet de booking-tool vragen om een moment te kiezen waarop beiden kunnen.
 
    Zodra iemand een gesprek heeft ingepland: roep bookingDone() aan.
-   Die stuurt de bezoeker door naar de bedankpagina met de FAQ-video's.
+   Die vuurt het Meta-event Schedule en stuurt door naar de bedankpagina met de FAQ-video's.
    --------------------------------------------------------------------------- */
 function openBooking(){
   const url = CONFIG.booking[lastRoute==='julius'?'julius':'agent'];
+  track('booking_open', { route:lastRoute });
   window.open(url, '_blank', 'noopener');
 }
 function bookingDone(){
+  try{ window.fbq && window.fbq('track','Schedule'); }catch(e){}
   try{ const d = JSON.parse(localStorage.getItem(KEY)||'{}'); d.booked = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){}
   location.href = CONFIG.thankYouUrl;
 }
-function renderResults(input, route){
-  lastInput = input; lastRoute = route;
+function renderResults(input){
+  const b = CONFIG.budgets[input.budget];
+  lastInput = input; lastRoute = b.route;
+  try{ VP.pause(); }catch(e){}
   $('landing').style.display='none';
-  $('resultsInner').innerHTML = route==='ebook' ? ebookView(input) : resultView(input, calc(input), route);
+  $('resultsInner').innerHTML = b.amount ? profileView(input, calc(input), b) : nurtureView(input, b);
   $('results').style.display='block';
   window.scrollTo({top:0});
 }
 function restart(){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }
 
-function ebookView(i){
+const firstName = i => esc(i.first.split(/\s+/)[0]);
+const ph = t => `<div class="phbox">${esc(t)}</div>`;
+
+function areaBlock(i){
+  const a = CONFIG.areas[i.vibe] || CONFIG.areas.unsure;
+  const photos = a.photos.length ? `<div class="photos">${a.photos.map(u=>`<img src="${esc(u)}" alt="${esc(a.name)}" loading="lazy">`).join('')}</div>`
+                                 : `<div class="photos">${ph('Foto van het gebied')}${ph('Foto van het gebied')}${ph('Foto van het gebied')}</div>`;
   return `<div class="card">
-    <h1>${esc(i.first)}, bedankt voor je antwoorden</h1>
-    <p>Met een budget onder de ${eur(CONFIG.routing.minBudget)} is een eigen villa op Bali of Lombok op dit moment nog niet haalbaar: de projecten die wij begeleiden beginnen rond de ${eur(100000)} inclusief kosten.</p>
-    <p>In ons e-book lees je hoe investeren op Bali werkt, welke structuur Nederlandse kopers gebruiken en waar je op moet letten. Wij sturen je de komende weken ook voorbeelden van projecten en rendementen.</p>
-    <a class="btn" href="${CONFIG.ebookUrl}" target="_blank" rel="noopener">Download het e-book</a>
-  </div>
-  <p class="center small dim"><a href="#" onclick="restart();return false">Opnieuw invullen</a></p>`;
+    <h2>Het gebied dat bij je past: ${esc(a.name)}</h2>
+    ${a.text?`<p>${esc(a.text)}</p>`:''}
+    ${photos}
+  </div>`;
 }
-
-function resultView(i, r, route){
-  const m=r.s.mid, l=r.s.low, h=r.s.high;
-  const max = Math.max(h.net, r.nlRental, r.nlSavings, 1);
-  const barRow=(label,val,color)=>`<div class="bar"><span>${label}</span><div class="t"><div style="width:${Math.max(0,val)/max*100}%;background:${color}"></div></div><span class="n">${eur(val)}</span></div>`;
-  const routeTxt = r.route==='company' ? 'vanuit je bedrijf' : 'vanuit je privévermogen';
-  const notes = [];
-  if(i.source==='unsure') notes.push('Je weet nog niet of je privé of zakelijk investeert. Deze berekening gaat uit van privévermogen; in het gesprek zetten we beide routes naast elkaar.');
-  if(r.route==='company') notes.push('Investeer je vanuit je holding, dan koopt een Indonesische PT PMA de villa. Over de winst betaalt de PT PMA 11% Indonesische winstbelasting. De winst blijft in de structuur staan, dus er is geen Nederlandse belasting zolang je het niet privé uitkeert. Keer je het later uit aan jezelf, dan betaal je box 2 belasting. De kosten van de PT PMA zelf, ongeveer € 3.600 per jaar voor onder meer boekhouding en aangiftes, zijn al afgetrokken.');
-  if(r.route==='private') notes.push('Bij aankoop in privénaam werken we met een lokale beheermaatschappij. Over wat naar jou wordt overgemaakt wordt 10% Indonesische belasting ingehouden. Volgens het belastingverdrag tussen Nederland en Indonesië (artikel 6) is Indonesië heffingsbevoegd over de villa, waardoor de villa in deze berekening niet in Nederlandse box 3 valt.');
-  if(i.live==='bali') notes.push('Je wilt (op termijn) op Bali of Lombok wonen. Dan word je Indonesisch belastingplichtig en verandert de fiscale berekening. Deze schatting gaat nog uit van wonen in Nederland; in het gesprek rekenen we jouw situatie na emigratie door.');
-  if(r.loan>0) notes.push(`Je financiert ${eur(r.loan)} tegen ${pct(i.rate)} rente. Dat kost ${eur(r.interest)} per jaar en is al van de opbrengst afgetrokken. Het rendement is berekend op je eigen inleg van ${eur(r.ownMoney)}.`);
-  if(i.ownWeeks>0) notes.push(`Je verblijft zelf ongeveer ${i.ownWeeks} weken per jaar in de villa. De gemiste verhuuromzet (${eur(m.ownUse)} in het verwachte scenario) is al meegenomen.`);
-
+function villasBlock(i){
+  const list = CONFIG.villas[i.budget] || [];
+  const items = list.length ? list.map(v=>`<div class="villa">
+      ${v.photo?`<img src="${esc(v.photo)}" alt="${esc(v.name)}" loading="lazy">`:ph('Foto van de villa')}
+      <h3>${esc(v.name)}</h3>
+      <p class="small muted">${esc([v.area, v.beds, v.price].filter(Boolean).join(' · '))}</p>
+      ${v.url?`<a class="small" href="${esc(v.url)}" target="_blank" rel="noopener">Bekijk de villa</a>`:''}
+    </div>`).join('')
+    : [1,2,3].map(n=>`<div class="villa">${ph('Foto van de villa')}<h3>Villa ${n}</h3><p class="small muted">Naam, gebied, slaapkamers en prijs</p></div>`).join('');
+  return `<div class="card">
+    <h2>Villa's binnen jouw budget</h2>
+    <div class="villas">${items}</div>
+  </div>`;
+}
+function calcBlock(i, r){
+  const life = i.path==='lifestyle';
+  const own = i.ownWeeks>0;
   const row=(name,key,neg,cls='')=>`<tr class="${cls}"><td>${name}</td>${['low','mid','high'].map(k=>`<td class="${neg?'neg':''}">${neg?'- ':''}${eur(r.s[k][key])}</td>`).join('')}</tr>`;
   const rowPct=(name,fn)=>`<tr class="sub"><td>${name}</td>${['low','mid','high'].map(k=>`<td>${fn(r.s[k])}</td>`).join('')}</tr>`;
-  const nlTaxLabel = r.route==='company' ? 'Nederlandse belasting (box 2 pas bij uitkering)' : 'Nederlandse box 3 over de villa';
-  const idTaxLabel = r.route==='company' ? 'Indonesische winstbelasting PT PMA (11%)' : 'Indonesische bronheffing (10%)';
-  const booking = route==='julius' ? CONFIG.booking.julius : CONFIG.booking.agent;
-  const who = route==='julius' ? 'Julius Sanders, oprichter van The Bali Houses' : 'een van onze adviseurs';
-
-  return `
-  <p class="dim">${esc(i.first)}, op basis van ${eur(r.total)} ${routeTxt}</p>
-  <h1>Je verwachte netto inkomen uit een villa op Bali</h1>
-  <div class="hero-num">${eur(m.net)} per jaar</div>
-  <p class="dim">Dat is ${eur(m.monthly)} per maand, na alle kosten en belastingen. Bandbreedte: ${eur(l.net)} tot ${eur(h.net)} per jaar.</p>
-
-  <div class="scen">
-    ${['low','mid','high'].map(k=>`<div class="s ${k==='mid'?'mid':''}"><div class="lbl">${r.s[k].label} scenario</div><div class="v">${eur(r.s[k].net)}</div><div class="small dim">${eur(r.s[k].monthly)} per maand<br>${pct(r.s[k].yieldOwn)} netto op je eigen inleg</div></div>`).join('')}
-  </div>
-
-  <div class="card">
-    <h2>Bali vergeleken met Nederland</h2>
-    <p class="muted small">Netto per jaar met hetzelfde eigen geld (${eur(r.ownMoney)}), na belasting.</p>
-    <div class="bars">
-      ${barRow('Villa op Bali (verwacht)', m.net, 'var(--green)')}
-      ${barRow('Verhuurwoning in Nederland', r.nlRental, 'var(--accent)')}
-      ${barRow('Spaarrekening in Nederland', r.nlSavings, 'var(--low)')}
+  const idTaxLabel = r.route==='company' ? 'Indonesische winstbelasting PT PMA (11%)' : 'Indonesische belasting (10%)';
+  return `<div class="card">
+    <h2>${life ? 'Wat de villa naast je eigen weken oplevert' : 'Je berekening'}</h2>
+    <p class="muted small">${life
+      ? `Je eigen ${CONFIG.weeksText[i.weeks]} weken zijn uit de verhuurkalender gehaald. Eigen gebruik verlaagt de inkomsten, het meest in het hoogseizoen (juli, augustus en december).`
+      : `Laag, midden en hoog scenario na kosten en ${r.route==='company'?'11% Indonesische winstbelasting':'10% Indonesische belasting'}, voor een ${r.villa}.`}</p>
+    <div class="scen3">
+      ${['low','mid','high'].map(k=>`<div class="${k==='mid'?'mid':''}"><div class="lbl">${r.s[k].label}</div><b>${eur(r.s[k].net)}</b><span class="small muted">per jaar, ${pct(r.s[k].yieldOwn)}</span></div>`).join('')}
     </div>
-    <p class="small muted">Over 10 jaar is dat ${eur(m.net*10)} op Bali, tegenover ${eur(r.nlRental*10)} met een Nederlandse verhuurwoning en ${eur(r.nlSavings*10)} op een spaarrekening. Waardestijging van de villa en huurstijgingen zijn hierin niet meegenomen.</p>
-  </div>
-
-  <div class="cta">
-    <h2>Welke villa's kunnen dit opleveren?</h2>
-    <p class="dim">In een gesprek van 30 minuten laat ${who} je zien welke projecten in ons aanbod bij jouw budget en situatie passen, met hun eigen cijfers.</p>
-    <ul>
-      <li>2 tot 3 concrete villa's binnen ${eur(r.total)}, met per villa de berekening</li>
-      <li>De juridische structuur die bij jouw situatie past</li>
-      <li>Antwoord op je vragen over erfpacht, belasting en beheer op afstand</li>
-    </ul>
+    ${life?'':`<p class="small">Hetzelfde bedrag op een Nederlandse spaarrekening: <b>${eur(r.nlSavings)}</b> per jaar, na ${r.route==='company'?'vennootschapsbelasting':'box 3'}.</p>`}
+    <details class="how">
+      <summary>Bekijk de hele berekening</summary>
+      <table>
+        <tr><th></th><th>Laag</th><th>Midden</th><th>Hoog</th></tr>
+        <tr class="sec"><td colspan="4">Aankoop</td></tr>
+        <tr><td>Aankoopprijs villa</td><td colspan="3">${eur(r.price)}</td></tr>
+        <tr class="sub"><td>Notaris, due diligence en begeleiding</td><td colspan="3">${eur(r.purchaseCosts)}</td></tr>
+        <tr class="sub"><td>Totale investering</td><td colspan="3">${eur(r.total)}</td></tr>
+        <tr class="sec"><td colspan="4">Verhuur</td></tr>
+        ${rowPct('Gemiddelde nachtprijs', s=>eur(s.adr))}
+        ${rowPct('Gemiddelde bezetting', s=>pct(s.occupancy))}
+        ${row('Bruto huuromzet','grossFull',false)}
+        ${own?row('Eigen gebruik ('+i.ownWeeks+' weken)','ownUse',true):''}
+        ${row('Boekingsplatforms (16%)','ota',true)}
+        ${row('Beheer (15%)','mgmt',true)}
+        ${row('Hotel- en toeristenbelasting (10%)','pb1',true)}
+        ${row('Vaste lasten (energie, personeel, onderhoud)','running',true)}
+        ${r.route==='company'?row('Kosten PT PMA (boekhouding, aangiftes)','ptpma',true):''}
+        ${row('Netto vóór belasting','netBeforeTax',false,'tot')}
+        ${row(idTaxLabel,'withholding',true)}
+        ${row('Netto per jaar','net',false,'tot')}
+        ${row('Netto per maand','monthly',false)}
+      </table>
+      <p class="small muted mt">We rekenen met ${eur(r.total)}, het midden van je budget. De omzet en bezetting zijn gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden. Dit is een schatting, geen garantie of belastingadvies. In het gesprek rekenen we met de cijfers van concrete projecten.</p>
+    </details>
+  </div>`;
+}
+function proofBlock(i){
+  const p = i.path==='lifestyle' ? CONFIG.proofLifestyle : CONFIG.proofInvestor[i.budget];
+  const title = i.path==='lifestyle' ? 'Een klant die zelf in de villa verblijft' : 'Een echt beheerrapport';
+  if(!p) return `<div class="card"><h2>${title}</h2>${ph(i.path==='lifestyle' ? 'Klantverhaal: eigen gebruik en verhuur de rest van het jaar' : 'Beheerrapport dat past bij dit budget')}</div>`;
+  return `<div class="card"><h2>${title}</h2>
+    ${p.img?`<img class="proofimg" src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:''}
+    <h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`;
+}
+function nextStepBlock(i, b){
+  const julius = b.route==='julius';
+  const both = i.decide==='partner' ? '<p class="small dim">Plan het gesprek op een moment waarop jij en je partner er allebei bij kunnen zijn.</p>'
+             : i.decide==='bizpartner' ? '<p class="small dim">Plan het gesprek op een moment waarop jij en je zakenpartner er allebei bij kunnen zijn.</p>' : '';
+  return `<div class="cta">
+    <h2>${julius ? 'Plan een gesprek met Julius' : 'Plan een gesprek van 20 minuten'}</h2>
+    <p class="dim">${julius
+      ? 'Julius Sanders, oprichter van The Bali Houses, laat je zien welke projecten bij jouw budget en situatie passen, met hun eigen cijfers.'
+      : 'Een van onze adviseurs laat je de villa\'s zien die bij jouw profiel passen, met per villa de berekening.'}</p>
     <button class="btn-y" onclick="openBooking()">Plan een gesprek</button>
-    <p class="small dim" style="margin:16px 0 0">Liever eerst rustig lezen? Je ontvangt dit document ook per e-mail op ${esc(i.email)}.</p>
-  </div>
+    ${both}
+    <p class="small dim" style="margin:16px 0 0">Je ontvangt je Bali-profiel ook per e-mail op ${esc(i.email)}.</p>
+  </div>`;
+}
 
-  <div class="card">
-    <h2>Je berekening</h2>
-    <p class="muted small">Indicatie voor een ${r.villa}. Per scenario een eerste jaar na oplevering.</p>
-    <table>
-      <tr><th></th><th>Voorzichtig</th><th>Verwacht</th><th>Sterk</th></tr>
-      <tr class="sec"><td colspan="4">Aankoop</td></tr>
-      <tr><td>Aankoopprijs villa</td><td colspan="3">${eur(r.price)}</td></tr>
-      <tr class="sub"><td>Notaris, due diligence en begeleiding</td><td colspan="3">${eur(r.purchaseCosts)}</td></tr>
-      <tr class="sub"><td>Totale investering</td><td colspan="3">${eur(r.total)}</td></tr>
-      <tr class="sec"><td colspan="4">Verhuur</td></tr>
-      ${rowPct('Gemiddelde nachtprijs', s=>eur(s.adr))}
-      ${rowPct('Gemiddelde bezetting', s=>pct(s.occupancy))}
-      ${row('Bruto huuromzet','grossFull',false)}
-      ${i.ownWeeks>0?row('Eigen gebruik ('+i.ownWeeks+' weken)','ownUse',true):''}
-      ${row('Boekingsplatforms (16%)','ota',true)}
-      ${row('Beheer (15%)','mgmt',true)}
-      ${row('Hotel- en toeristenbelasting (10%)','pb1',true)}
-      ${row('Vaste lasten (energie, personeel, onderhoud)','running',true)}
-      ${r.route==='company'?row('Kosten PT PMA (boekhouding, aangiftes)','ptpma',true):''}
-      ${row('Netto vóór belasting','netBeforeTax',false,'tot')}
-      <tr class="sec"><td colspan="4">Belasting en financiering</td></tr>
-      ${row(idTaxLabel,'withholding',true)}
-      ${r.loan>0?row('Rente op lening','interest',true):''}
-      ${row(nlTaxLabel,'nlTax',true)}
-      ${row('Netto per jaar','net',false,'tot')}
-      ${row('Netto per maand','monthly',false)}
-      ${rowPct('Netto rendement op eigen inleg', s=>pct(s.yieldOwn))}
-    </table>
-  </div>
-
-  ${notes.length?`<div class="notes">${notes.map(n=>`<p class="small">${n}</p>`).join('')}</div>`:''}
-
-  <details class="how">
-    <summary>Hoe komen deze cijfers tot stand?</summary>
-    <div class="small dim mt">
-      <p>De omzet en bezetting zijn gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden in Uluwatu, Bingin en Ungasan. Voorzichtig, verwacht en sterk volgen de lage, middelste en hoge scenario's uit die berekeningen. Laagseizoen is januari, februari, maart en november; piekseizoen is juli, augustus, de Suikerfeestvakantie en de weken rond oud en nieuw.</p>
-      <p>Box 3 in Nederland (2026): 36% belasting over een forfaitair rendement van 1,28% op spaargeld en 6% op overige bezittingen zoals een verhuurwoning. Voor de vergelijking rekenen we met ${pct(CONFIG.nl.savingsRate)} spaarrente en ${pct(CONFIG.nl.rentalNetYield)} netto huurrendement, en gaan we ervan uit dat je heffingsvrij vermogen al door ander vermogen wordt gebruikt.</p>
-      <p>Dit is een schatting, geen garantie of belastingadvies. Werkelijke opbrengsten hangen af van de villa, de locatie en het beheer, en belastingregels kunnen veranderen. In het gesprek rekenen we met de cijfers van concrete projecten.</p>
-    </div>
-  </details>
+function profileView(i, r, b){
+  const life = i.path==='lifestyle';
+  const lo = eur(r.s.low.net), hi = eur(r.s.high.net);
+  const headline = life
+    ? `Jouw eigen villa op Bali: ${CONFIG.weeksText[i.weeks]} weken per jaar voor jezelf, en naar verwachting nog ${lo} tot ${hi} per jaar aan inkomsten.`
+    : `Met ${eur(r.total)} kun je naar verwachting ${lo} tot ${hi} per jaar verdienen.`;
+  const structure = (!life && i.bv==='yes') ? 'Als ondernemer kun je via een PT PMA kopen.' : 'Je kunt op eigen naam kopen.';
+  const blocks = life
+    ? [areaBlock(i), villasBlock(i), calcBlock(i, r)]
+    : [calcBlock(i, r), villasBlock(i)];
+  return `
+  <p class="dim">${firstName(i)}, jouw Bali-profiel</p>
+  <h1>${headline}</h1>
+  ${nextStepBlock(i, b)}
+  ${blocks.join('')}
+  ${proofBlock(i)}
+  <div class="notes"><p><b>Structuur.</b> ${structure} In het gesprek lopen we door welke route bij jouw situatie past.</p></div>
+  <div class="center mt"><button class="btn-y" onclick="openBooking()">Plan een gesprek</button></div>
   <p class="center small dim mt"><a href="#" onclick="restart();return false">Opnieuw invullen</a></p>`;
 }
 
+function nurtureView(i, b){
+  const call = b.route==='nurture';
+  const life = i.path==='lifestyle';
+  return `
+  <p class="dim">${firstName(i)}, jouw Bali-profiel</p>
+  <h1>Bedankt voor je antwoorden</h1>
+  ${life ? areaBlock(i) : ''}
+  <div class="card">
+    <p>De villa's die wij begeleiden beginnen rond de ${eur(100000)} inclusief kosten. ${call ? 'Je Bali-profiel staat in je mailbox' : 'We sturen je'} de checklist "Waar je op let voordat je op Bali koopt", en de komende weken voorbeelden van villa's en wat ze opleveren.</p>
+    ${CONFIG.checklistUrl ? `<a class="btn" href="${esc(CONFIG.checklistUrl)}" target="_blank" rel="noopener">Download de checklist</a>` : ph('Knop naar de checklist')}
+  </div>
+  ${call ? `<div class="cta"><h2>Liever direct je situatie bespreken?</h2><p class="dim">Plan een kort gesprek met een van onze adviseurs.</p><button class="btn-y" onclick="openBooking()">Plan een gesprek</button></div>` : ''}
+  <p class="center small dim"><a href="#" onclick="restart();return false">Opnieuw invullen</a></p>`;
+}
+
 function sendLead(input, route, r){
+  const p = input.path;
   const payload = {
-    submittedAt:new Date().toISOString(), route, angle:params.get('angle')||'default',
+    submittedAt:new Date().toISOString(), funnel:'broad', version:VERSION, route,
     utm:{source:params.get('utm_source'),medium:params.get('utm_medium'),campaign:params.get('utm_campaign'),content:params.get('utm_content')},
+    // tags voor ClickUp
+    tags:{
+      source: params.get('utm_content') || '',
+      path: p, motive: input.motive,
+      doubt: input.doubt,
+      structure: p==='investor' ? (input.bv==='yes'?'bv':'private') : null,
+      ownUseWeeks: p==='lifestyle' ? input.weeks : null,
+      area: p==='lifestyle' ? (CONFIG.areas[input.vibe]||{}).name : null,
+      budget: input.budget, timing: input.timing, decide: input.decide
+    },
     answers:input,
-    result: r ? { villa:r.villa, price:Math.round(r.price), ownMoney:r.ownMoney,
-      netLow:Math.round(r.s.low.net), netMid:Math.round(r.s.mid.net), netHigh:Math.round(r.s.high.net),
-      nlSavings:Math.round(r.nlSavings), nlRental:Math.round(r.nlRental) } : null
+    result: r ? { villa:r.villa, amount:r.total, netLow:Math.round(r.s.low.net), netMid:Math.round(r.s.mid.net), netHigh:Math.round(r.s.high.net), nlSavings:Math.round(r.nlSavings) } : null
   };
   if(!CONFIG.webhookUrl){ console.log('Lead (geen webhook ingesteld):', payload); return; }
   try{ fetch(CONFIG.webhookUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{}); }catch(e){}
@@ -923,7 +1019,7 @@ const VP = (()=>{
     gear:  '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'
   };
   const DEMO = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';   // openbare testvideo (ca. 10 min)
-  let url = cfg.src || (cfg.demo ? DEMO : '');
+  let url = cfg.versions[VERSION].src || (cfg.demo ? DEMO : '');
   if(url && !/^https?:\/\//.test(url)) url = cfg.customerCode ? `https://customer-${cfg.customerCode}.cloudflarestream.com/${url}/manifest/video.m3u8` : '';
   if(!url) return { pause(){} };   // geen video: placeholder blijft staan
 
@@ -956,13 +1052,8 @@ const VP = (()=>{
   const saved = cfg.resume ? store.get() : 0;
   let returning = saved > 5, lastSave = 0;
 
-  // meetpunten naar Google Tag Manager, Meta Pixel en Clarity (alleen als die op de pagina staan)
-  const track = (name, data={}) => {
-    try{ window.dataLayer && window.dataLayer.push({ event:name, ...data }); }catch(e){}
-    try{ window.fbq && window.fbq('trackCustom', name, data); }catch(e){}
-    try{ window.clarity && window.clarity('event', name); }catch(e){}
-  };
-  const milestones = [25,50,75,95], hit = new Set();
+  // meetpunten: track() staat bovenaan het script en stuurt de videoversie mee
+  const milestones = [25,50,75], hit = new Set();
 
   // bron laden: HLS via hls.js, want alleen dan kan de kijker de kwaliteit kiezen.
   // Waar hls.js niet werkt (oudere iPhones) speelt de browser HLS zelf af, op automatische kwaliteit.
@@ -976,6 +1067,7 @@ const VP = (()=>{
   V.addEventListener('error',()=>P.classList.add('novid'));
 
   function start(){
+    if($('results').style.display==='block') return;   // profiel staat al open: video niet starten
     if(returning){   // terugkerende kijker: niet automatisch starten, eerst laten kiezen
       restarted = true; V.muted = false;
       V.addEventListener('loadedmetadata', ()=>{ if(saved < V.duration - 5) V.currentTime = saved; else { returning = false; store.clear(); } ui(); }, { once:true });
@@ -1031,7 +1123,7 @@ const VP = (()=>{
     if(cfg.resume && t > 5 && Math.abs(t - lastSave) >= 3){ lastSave = t; store.set(t); }
     milestones.forEach(m=>{ if(!hit.has(m) && t/d*100 >= m){ hit.add(m); track('vsl_progress', { percent:m }); } });
   });
-  V.addEventListener('ended', ()=>{ store.clear(); track('vsl_complete'); });
+  V.addEventListener('ended', ()=>{ store.clear(); track('vsl_progress', { percent:100 }); track('vsl_complete'); });
   V.addEventListener('play', ()=>{ if(returning){ returning = false; ui(); } });
   $('vres').addEventListener('click', e=>{
     const b = e.target.closest('button'); if(!b) return;

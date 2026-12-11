@@ -104,8 +104,8 @@ function videoBox(el, id, label){
 
 /* voornaam uit de quiz, als die in deze browser is ingevuld */
 try{
-  const d = JSON.parse(localStorage.getItem('tbh_quiz_v2')||'null');
-  const first = d && (d.done && d.done.input && d.done.input.first || d.f && d.f.first);
+  const d = ['tbh_broad_quiz_a','tbh_broad_quiz_b','tbh_quiz_v2'].map(k=>JSON.parse(localStorage.getItem(k)||'null')).find(x=>x && x.booked) || JSON.parse(localStorage.getItem('tbh_quiz_v2')||'null');
+  const first = d && ((d.done && d.done.input && d.done.input.first || d.f && d.f.first || '').split(/\s+/)[0]);
   if(first) $('title').textContent = 'Je gesprek staat gepland, ' + first;
 }catch(e){}
 
