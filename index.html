@@ -504,6 +504,9 @@ const CONFIG = {
   // Make.com webhook: maakt de lead aan in ClickUp, zet het contact in ActiveCampaign
   // en mailt het Bali-profiel. Leeg = niets versturen (prototype).
   webhookUrl: "",
+  // Tracking. Leeg = niet laden. Laad Meta Pixel niet ook nog via GTM, anders telt alles dubbel.
+  metaPixelId: "",   // Meta Pixel ID (alleen cijfers)
+  gtmId: "",         // Google Tag Manager container, bijvoorbeeld GTM-XXXXXXX (GA4 loopt via GTM)
   booking: {
     julius: "https://thebalihouses.com/contact",   // budget meer dan €1 miljoen
     agent:  "https://thebalihouses.com/contact",   // €100.000 tot €1 miljoen (en €50.000 tot €100.000 als ze toch willen bellen)
@@ -519,11 +522,13 @@ const CONFIG = {
      - resume: terugkerende kijker krijgt "Verder kijken" of "Opnieuw beginnen". */
   vsl: {
     versions: {
-      a: { src: "", label: "Video van Julius (ongeveer 8 minuten)" },
-      b: { src: "", label: "Video van Julius (ongeveer 6 minuten)" }
+      // Bron: Google Drive, Studio 16:9 > VSL > "VSL A - volledig (hfst 1-7).mp4" (4:43)
+      a: { src: "", label: "Video van Julius (ongeveer 5 minuten)" },
+      // Bron: Google Drive, Studio 16:9 > VSL > "VSL B - opening B + hfst 3-7.mp4" (3:35)
+      b: { src: "", label: "Video van Julius (ongeveer 4 minuten)" }
     },
-    customerCode: "",
-    demo: true,
+    customerCode: "",   // het XXXX-deel van customer-XXXX.cloudflarestream.com
+    demo: false,
     rapidEngage: 1.8,
     resume: true
   },
@@ -674,6 +679,20 @@ function track(name, data={}){
   try{ window.fbq && window.fbq('trackCustom', name, data); }catch(e){}
   try{ window.clarity && window.clarity('event', name); }catch(e){}
 }
+
+/* --- Meta Pixel en Google Tag Manager laden (IDs in CONFIG) --- */
+(function loadTracking(){
+  if(CONFIG.metaPixelId){
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', CONFIG.metaPixelId); fbq('track', 'PageView');
+  }
+  if(CONFIG.gtmId){
+    window.dataLayer = window.dataLayer || []; window.dataLayer.push({'gtm.start':Date.now(), event:'gtm.js'});
+    const t = document.createElement('script'); t.async = true; t.src = 'https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(CONFIG.gtmId); document.head.appendChild(t);
+  }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event:'quiz_page_view', funnel:'broad', version:VERSION, utm_content:params.get('utm_content')||'' });
+})();
 
 /* --- voortgang bewaren: sluiten met X behoudt de antwoorden --- */
 function save(extra){
@@ -833,7 +852,7 @@ function finish(){
   };
   const r = b.amount ? calc(input) : null;
   sendLead(input, b.route, r);
-  try{ window.fbq && window.fbq('track','Lead'); }catch(e){}
+  try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION, value:b.amount||0, currency:'EUR' }); }catch(e){}
   track('quiz_complete', { path:p, budget:A.budget, route:b.route });
   save({ done:{input} });
   $('modal').classList.remove('open'); document.body.style.overflow='';
@@ -856,7 +875,7 @@ function openBooking(){
   window.open(url, '_blank', 'noopener');
 }
 function bookingDone(){
-  try{ window.fbq && window.fbq('track','Schedule'); }catch(e){}
+  // Schedule vuurt op de bedankpagina (bedankt.html), zodat het event niet verloren gaat bij het doorsturen
   try{ const d = JSON.parse(localStorage.getItem(KEY)||'{}'); d.booked = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){}
   location.href = CONFIG.thankYouUrl;
 }
