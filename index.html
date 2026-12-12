@@ -262,6 +262,16 @@
   .proofimg{width:100%;border-radius:10px;margin-bottom:12px}
   #results h1{font-size:clamp(26px,4vw,40px)}
   @media (max-width:640px){ .villas,.photos{grid-template-columns:1fr} }
+  .hero{padding-bottom:0}
+  .hero-btn{text-align:center}
+  .hero-btn.pin{position:sticky;top:max(12px,env(safe-area-inset-top));z-index:40;pointer-events:none}
+  .hero-btn.pin .btn-y{pointer-events:auto}
+  .hero-foot{text-align:center;padding-bottom:40px}
+  .bmodal{position:fixed;inset:0;background:rgba(10,14,9,.78);display:none;align-items:center;justify-content:center;z-index:60;padding:3vh 12px}
+  .bmodal.open{display:flex}
+  .bbox{position:relative;width:min(100%,560px);height:min(94vh,860px);background:#fff;border-radius:16px;overflow:hidden}
+  .bbox iframe{width:100%;height:100%;border:0;display:block}
+  .bclose{position:absolute;top:8px;right:8px;z-index:1;width:36px;height:36px;border-radius:50%;border:0;background:rgba(27,35,24,.08);color:#1B2318;font-size:22px;line-height:1;cursor:pointer}
 </style>
 </head>
 <body>
@@ -291,15 +301,19 @@
         </div>
         <div class="cmenu" id="cMenu"></div>
       </div>
+    </div>
+    <div class="hero-btn" id="heroBtn">
       <button class="btn-y" onclick="openQuiz()">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1B2318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>
         <span class="quizLabel">Start de quiz</span>
       </button>
+    </div>
+    <div class="hero-foot">
       <div class="resume" id="resumeNote" style="display:none">Je was al begonnen. Je gaat verder waar je gebleven was.</div>
       <div class="proof"><span><b>5,0</b> op Google</span><span><b>108</b> Nederlandse kopers begeleid</span><span><b>16</b> mensen op Bali</span></div>
     </div>
 
-    <section class="block">
+    <section class="block" id="reviewsBlock" style="display:none">
       <h2 class="center">Wat kopers van TheBaliHouses over ons zeggen:</h2>
       <div class="reviews" id="reviews"></div>
       <p class="center small dim mt"><a href="https://thebalihouses.com" target="_blank" rel="noopener">Bekijk alle reviews op Google</a></p>
@@ -334,6 +348,12 @@
 </main>
 
 <main id="results"><div class="wrap narrow" id="resultsInner"></div></main>
+<div class="bmodal" id="bookModal" role="dialog" aria-modal="true" aria-label="Plan een gesprek">
+  <div class="bbox">
+    <button class="bclose" type="button" aria-label="Sluiten" onclick="closeBooking()">&times;</button>
+    <iframe id="bookFrame" title="Plan een gesprek" src="about:blank"></iframe>
+  </div>
+</div>
 
 <!-- QUIZ POPUP -->
 <div class="modal" id="modal" onclick="if(event.target===this) closeQuiz()">
@@ -504,12 +524,13 @@ const CONFIG = {
   // Make.com webhook: maakt de lead aan in ClickUp, zet het contact in ActiveCampaign
   // en mailt het Bali-profiel. Leeg = niets versturen (prototype).
   webhookUrl: "",
+  leadUrl: "/api/forms/landing_page",
   // Tracking. Leeg = niet laden. Laad Meta Pixel niet ook nog via GTM, anders telt alles dubbel.
   metaPixelId: "3865122586986677",   // Meta Pixel ID (alleen cijfers)
   gtmId: "",         // Google Tag Manager container, bijvoorbeeld GTM-XXXXXXX (GA4 loopt via GTM)
+  ga4Id: "G-KXZ7X9HV6M",
   booking: {
-    julius: "https://thebalihouses.com/contact",   // budget meer dan €1 miljoen
-    agent:  "https://thebalihouses.com/contact",   // €100.000 tot €1 miljoen (en €50.000 tot €100.000 als ze toch willen bellen)
+    planUrl: "/bali-quiz-plan",
   },
   // Checklist "Waar je op let voordat je op Bali koopt" voor budgetten onder €100.000
   checklistUrl: "",
@@ -594,15 +615,8 @@ const CONFIG = {
   // Bewijs, lifestyle: een klant die de villa zelf gebruikt en de rest van het jaar verhuurt
   proofLifestyle: null,   // { title, text, img }
 
-  // Google reviews: vervang door 6 echte reviews (naam, tekst). Lege tekst = placeholder.
-  reviews: [
-    { name:"Mark de Vries", text:"Julius en zijn team hebben ons door het hele aankoopproces geloodst. Vanaf de kennismaking tot de notaris in Bali: alles transparant en in het Nederlands. Aanrader." },
-    { name:"Sandra Bakker", text:"Wij zochten een rendementsvilla in Canggu en zijn enorm geholpen met regio-advies en onderhandeling. Dit hadden we vanuit Nederland nooit zelf voor elkaar gekregen." },
-    { name:"Tom & Lisa Janssen", text:"Eerlijk advies, geen verkooppraatjes. We voelden ons vanaf het eerste gesprek serieus genomen. Het resultaat: onze droomvilla in Uluwatu." },
-    { name:"Review 4", text:"" },
-    { name:"Review 5", text:"" },
-    { name:"Review 6", text:"" }
-  ],
+  reviewsUrl: "/api/reviews",
+  reviews: [],
   // Klantvideo's (YouTube-id's van de video's op thebalihouses.com)
   videos: [
     { id:"TgWJCo0yNWk", title:"Ervaring met TBH" },
@@ -678,6 +692,7 @@ function track(name, data={}){
   try{ window.dataLayer && window.dataLayer.push({ event:name, ...data }); }catch(e){}
   try{ window.fbq && window.fbq('trackCustom', name, data); }catch(e){}
   try{ window.clarity && window.clarity('event', name); }catch(e){}
+  try{ window.gtag && window.gtag('event', name, data); }catch(e){}
 }
 
 /* --- Meta Pixel en Google Tag Manager laden (IDs in CONFIG) --- */
@@ -690,6 +705,13 @@ function track(name, data={}){
     window.dataLayer = window.dataLayer || []; window.dataLayer.push({'gtm.start':Date.now(), event:'gtm.js'});
     const t = document.createElement('script'); t.async = true; t.src = 'https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(CONFIG.gtmId); document.head.appendChild(t);
   }
+  if(CONFIG.ga4Id){
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ window.dataLayer.push(arguments); };
+    window.gtag('js', new Date()); window.gtag('config', CONFIG.ga4Id);
+    const g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(CONFIG.ga4Id); document.head.appendChild(g);
+  }
+  captureAttribution();
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event:'quiz_page_view', funnel:'broad', version:VERSION, utm_content:params.get('utm_content')||'' });
 })();
@@ -714,12 +736,7 @@ function restore(d){
 
 /* --- pagina opbouwen --- */
 (function init(){
-  $('reviews').innerHTML = CONFIG.reviews.map(r=>{
-    const ph = !r.text;
-    return `<div class="rev ${ph?'ph':''}"><div class="stars">★★★★★</div>
-      <p>${ph?'<span class="dim">Plaats hier een Google review.</span>':esc(r.text)}</p>
-      <div class="who"><div class="av">${esc(r.name.trim()[0]||'')}</div><span>${esc(r.name)}</span><svg class="g" width="22" height="22" viewBox="0 0 48 48" aria-label="Google"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></div></div>`;
-  }).join('');
+  loadReviews();
 
   $('vids').innerHTML = CONFIG.videos.map(v=>`<div class="vid" data-id="${esc(v.id)}">
       <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">
@@ -753,9 +770,10 @@ FIELDS.forEach(id=>$(id).addEventListener('input',()=>save()));
 $('consent').addEventListener('change',()=>save());
 
 let started = false;
+let quizStartedAt = null;
 function openQuiz(){
   $('modal').classList.add('open'); document.body.style.overflow='hidden'; try{ VP.pause(); }catch(e){} show(cur);
-  if(!started){ started = true; track('quiz_start'); }
+  if(!started){ started = true; quizStartedAt = Date.now(); track('quiz_start'); }
 }
 function closeQuiz(){
   $('modal').classList.remove('open'); document.body.style.overflow='';
@@ -858,7 +876,7 @@ function finish(){
   $('modal').classList.remove('open'); document.body.style.overflow='';
   renderResults(input);
 }
-function markResume(){ $('resumeNote').style.display='block'; document.querySelectorAll('.quizLabel').forEach(l=>l.textContent='Ga verder met de quiz'); }
+function markResume(){ $('heroBtn').classList.add('pin'); $('resumeNote').style.display='block'; document.querySelectorAll('.quizLabel').forEach(l=>l.textContent='Ga verder met de quiz'); }
 
 /* ---------------------------------------------------------------------------
    AGENDA: hier koppelt de developer de eigen booking-tool (popup).
@@ -870,10 +888,30 @@ function markResume(){ $('resumeNote').style.display='block'; document.querySele
    Die vuurt het Meta-event Schedule en stuurt door naar de bedankpagina met de FAQ-video's.
    --------------------------------------------------------------------------- */
 function openBooking(){
-  const url = CONFIG.booking[lastRoute==='julius'?'julius':'agent'];
+  const route = lastRoute==='julius' ? 'julius' : 'agent';
   track('booking_open', { route:lastRoute });
-  window.open(url, '_blank', 'noopener');
+  $('bookFrame').src = CONFIG.booking.planUrl + '?route=' + route + '&v=' + VERSION;
+  $('bookModal').classList.add('open'); document.body.style.overflow='hidden';
 }
+function closeBooking(){
+  $('bookModal').classList.remove('open'); $('bookFrame').src = 'about:blank'; document.body.style.overflow='';
+}
+function bookingClient(){
+  const i = lastInput; if(!i) return null;
+  const phone = String(i.phone||'').trim();
+  if(!i.first || !i.email || phone.replace(/\D/g,'').length < 6) return null;
+  const b = CONFIG.budgets[i.budget] || {};
+  const parts = ['Bali-quiz ' + VERSION.toUpperCase(), 'budget ' + (b.label || i.budget)];
+  if(i.decide==='partner') parts.push('wil het gesprek samen met de partner doen');
+  if(i.decide==='bizpartner') parts.push('wil het gesprek samen met de zakenpartner doen');
+  return { name:i.first, email:i.email, phone, description:parts.join(', ') };
+}
+window.addEventListener('message', e=>{
+  if(e.origin !== location.origin || e.source !== $('bookFrame').contentWindow || !e.data) return;
+  if(e.data.type === 'tbh-plan-ready') e.source.postMessage({ type:'tbh-plan-client', client:bookingClient() }, location.origin);
+  if(e.data.type === 'tbh-plan-booked'){ track('booking_done', { route:lastRoute }); bookingDone(); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('bookModal').classList.contains('open')) closeBooking(); });
 function bookingDone(){
   // Schedule vuurt op de bedankpagina (bedankt.html), zodat het event niet verloren gaat bij het doorsturen
   try{ const d = JSON.parse(localStorage.getItem(KEY)||'{}'); d.booked = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){}
@@ -1044,8 +1082,85 @@ function sendLead(input, route, r){
     answers:input,
     result: r ? { villa:r.villa, amount:r.total, netLow:Math.round(r.s.low.net), netMid:Math.round(r.s.mid.net), netHigh:Math.round(r.s.high.net), nlSavings:Math.round(r.nlSavings) } : null
   };
+  if(CONFIG.leadUrl){ postLead(input, route, r); return; }
   if(!CONFIG.webhookUrl){ console.log('Lead (geen webhook ingesteld):', payload); return; }
   try{ fetch(CONFIG.webhookUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{}); }catch(e){}
+}
+
+function renderReviews(list){
+  $('reviews').innerHTML = list.map(r=>`<div class="rev"><div class="stars">★★★★★</div>
+      <p>${esc(r.text)}</p>
+      <div class="who"><div class="av">${esc(r.name.trim()[0]||'')}</div><span>${esc(r.name)}</span><svg class="g" width="22" height="22" viewBox="0 0 48 48" aria-label="Google"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></div></div>`).join('');
+  $('reviewsBlock').style.display = list.length ? '' : 'none';
+}
+function loadReviews(){
+  const own = CONFIG.reviews.filter(r=>r.name && r.text);
+  if(own.length){ renderReviews(own.slice(0,6)); return; }
+  if(!CONFIG.reviewsUrl) return;
+  fetch(CONFIG.reviewsUrl).then(res=>res.ok ? res.json() : null).then(d=>{
+    if(!d || d.source!=='google' || !Array.isArray(d.reviews)) return;
+    renderReviews(d.reviews.filter(r=>r && r.rating>=5 && r.author && r.text && r.text.trim()).slice(0,6).map(r=>({ name:r.author, text:r.text })));
+  }).catch(()=>{});
+}
+
+function captureAttribution(){
+  try{
+    const read = n => { const m = document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)')); return m ? m[1] : null; };
+    const write = (n, v, age) => { document.cookie = n+'='+encodeURIComponent(JSON.stringify(v))+'; Path=/; SameSite=Lax'+(age ? '; Max-Age='+age : ''); };
+    const host = u => { try{ return u ? new URL(u).host : ''; }catch(e){ return ''; } };
+    const q = new URLSearchParams(location.search);
+    const gclid = q.get('gclid')||'', gbraid = q.get('gbraid')||'', wbraid = q.get('wbraid')||'';
+    const click = gclid || gbraid || wbraid;
+    const src = q.get('utm_source')||'', med = q.get('utm_medium')||'';
+    const ref = document.referrer, rh = host(ref);
+    const ai = ['chatgpt.com','chat.openai.com','perplexity.ai','gemini.google.com','copilot.microsoft.com','claude.ai','you.com'];
+    const has = (h, list) => !!h && list.some(x=>h.includes(x));
+    const channel = (click || (src==='google' && med==='cpc')) ? 'paid_search'
+      : (med==='email' || med==='newsletter') ? 'email'
+      : (has(rh, ai) || (src && ai.some(x=>src.toLowerCase().includes(x)))) ? 'ai_search'
+      : has(rh, ['google.','bing.','duckduckgo.','ecosia.']) ? 'organic_search'
+      : has(rh, ['facebook.','instagram.','linkedin.','youtube.','tiktok.']) ? 'social'
+      : src ? (med || src) : !rh ? 'direct' : 'referral';
+    const keys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+    const touch = { channel, utm_source:src, utm_medium:med, utm_campaign:q.get('utm_campaign')||'', utm_term:q.get('utm_term')||'', utm_content:q.get('utm_content')||'',
+      gclid, gbraid, wbraid, ads_matchtype:q.get('matchtype')||'', ads_network:q.get('network')||'', ads_device:q.get('device')||'', referrer:ref, landing_page:location.pathname+location.search };
+    if(!read('tbh_attr')) write('tbh_attr', { ...touch, first_seen:new Date().toISOString() }, 90*24*60*60);
+    if(click || keys.some(k=>q.has(k))) write('tbh_attr_last', touch, null);
+  }catch(e){}
+}
+
+function answerLabel(key, v){
+  const o = document.querySelector('.opts[data-key="'+key+'"] .opt[data-v="'+v+'"]');
+  return o ? o.textContent.trim() : String(v);
+}
+function leadMessage(input, route, r){
+  const lines = ['Bali-quiz ' + VERSION.toUpperCase() + ' (' + (input.path==='lifestyle' ? 'lifestyle' : 'investeerder') + '), vervolgstap: ' + route];
+  document.querySelectorAll('.step[data-step]').forEach(st=>{
+    const g = st.querySelector('.opts[data-key]'); if(!g) return;
+    const k = g.dataset.key; if(input[k]==null || input[k]==='') return;
+    const h = st.querySelector('h2');
+    lines.push((h ? h.textContent.trim() : k) + ' ' + answerLabel(k, input[k]));
+  });
+  if(r) lines.push('Berekening: ' + r.villa + ', investering ' + eur(r.total) + ', netto per jaar ' + eur(r.s.low.net) + ' / ' + eur(r.s.mid.net) + ' / ' + eur(r.s.high.net));
+  const ad = ['utm_source','utm_campaign','utm_content'].map(k=>params.get(k) ? k+'='+params.get(k) : '').filter(Boolean);
+  if(ad.length) lines.push('Advertentie: ' + ad.join(', '));
+  return lines.join('\n');
+}
+async function postLead(input, route, r){
+  const body = JSON.stringify({
+    source:'lp_broad_quiz_' + VERSION, name:input.first, email:input.email,
+    phone:String(input.phone||'').trim() || null, message:leadMessage(input, route, r),
+    website:'', started_at_ms:quizStartedAt
+  });
+  for(let i=0;i<3;i++){
+    try{
+      const res = await fetch(CONFIG.leadUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body, keepalive:true });
+      if(res.ok){ track('lead_saved', { route }); return; }
+      if(res.status===400) break;
+    }catch(e){}
+    await new Promise(ok=>setTimeout(ok, 1500*(i+1)));
+  }
+  track('lead_failed', { route });
 }
 
 /* ======================= VSL-player (Vidalytics-stijl) =======================

@@ -82,29 +82,42 @@ if(META_PIXEL_ID){
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', META_PIXEL_ID); fbq('track', 'PageView'); fbq('track', 'Schedule');
 }
+const GA4_ID = "G-KXZ7X9HV6M";
+if(GA4_ID){
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ window.dataLayer.push(arguments); };
+  window.gtag('js', new Date()); window.gtag('config', GA4_ID);
+  const g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA4_ID); document.head.appendChild(g);
+}
 const PAGE = {
+  streamCustomerCode: "i7pgg1y67qute9ik",
   mainVideo: { id:"", label:"Video van Julius: wat je op deze pagina vindt" },
   topics: [
-    { q:"Word ik wel echt eigenaar?",               id:"", len:"" },
-    { q:"Heb ik een PT PMA nodig?",                 id:"", len:"" },
-    { q:"Hoe werkt het beheer van mijn villa?",     id:"", len:"" },
-    { q:"Hoe ontvang ik mijn huurinkomsten?",       id:"", len:"" },
-    { q:"Hoe zit het met belasting?",               id:"", len:"" },
-    { q:"Wat zijn de voornaamste risico's?",        id:"", len:"" },
-    { q:"Hoe ziet het aankoopproces eruit?",        id:"", len:"" },
-    { q:"Kan ik met geleend geld investeren?",      id:"", len:"" }
+    { q:"Word ik wel echt eigenaar?", id:"3a95b1b8e62f91482970f4b698246ad8", len:"3:19" },
+    { q:"Heb ik een PT PMA nodig?", id:"afeb44f2b4f8b751b89d069cafdb26f3", len:"1:39" },
+    { q:"Hoe werkt het beheer van mijn villa?", id:"00be87bf906acc8b24afffa40e424983", len:"1:47" },
+    { q:"Hoe ontvang ik mijn huurinkomsten?", id:"4af08fb32e1ca246494d5561b2375578", len:"0:33" },
+    { q:"Hoe zit het met belasting?", id:"807341c8b795911a41c47b9daf473d70", len:"1:17" },
+    { q:"Wat zijn de voornaamste risico's?", id:"78edebd3d0f4cc77fba6be4944738ba1", len:"2:10" },
+    { q:"Hoe ziet het aankoopproces eruit?", id:"6518bdaeac268c9aff6c4fbbf5f19c94", len:"2:27" },
+    { q:"Kan ik met geleend geld investeren?", id:"ba86821d1b9064cbc6953b9abdeee214", len:"0:28" }
   ]
 };
 
 const $ = id => document.getElementById(id);
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const PLAY = '<div class="play"><svg width="28" height="28" viewBox="0 0 24 24" fill="#F3EEE3"><path d="M8 5v14l11-7z"/></svg></div>';
-const embed = id => `<iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+const isStream = id => /^[a-f0-9]{32}$/.test(id);
+const streamBase = id => `https://customer-${PAGE.streamCustomerCode}.cloudflarestream.com/${esc(id)}`;
+const thumb = id => isStream(id) ? `${streamBase(id)}/thumbnails/thumbnail.jpg?time=2s&height=360` : `https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg`;
+const embed = id => isStream(id)
+  ? `<iframe src="${streamBase(id)}/iframe?autoplay=true&preload=auto" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+  : `<iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
 
 /* video-vak: thumbnail met play-knop, laadt YouTube pas na klikken */
 function videoBox(el, id, label){
   if(!id){ el.innerHTML = `<div class="ph">${PLAY}<span>${esc(label)}</span><span class="small">Video volgt</span></div>`; return; }
-  el.innerHTML = `<img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt=""><div class="cover" role="button" aria-label="Video afspelen">${PLAY}</div>`;
+  el.innerHTML = `<img src="${thumb(id)}" alt=""><div class="cover" role="button" aria-label="Video afspelen">${PLAY}</div>`;
   el.querySelector('.cover').addEventListener('click',()=>{ el.innerHTML = embed(id); });
 }
 
@@ -115,7 +128,7 @@ try{
   if(first) $('title').textContent = 'Je gesprek staat gepland, ' + first;
 }catch(e){}
 
-videoBox($('mainVideo'), PAGE.mainVideo.id, PAGE.mainVideo.label);
+if(PAGE.mainVideo.id) videoBox($('mainVideo'), PAGE.mainVideo.id, PAGE.mainVideo.label); else $('mainVideo').style.display = 'none';
 
 /* raster van 2 kolommen: titel met de video eronder; YouTube laadt pas na klikken */
 $('topics').innerHTML = PAGE.topics.map((t,i)=>`<div class="t">
