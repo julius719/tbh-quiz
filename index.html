@@ -273,6 +273,7 @@
   .kv td:first-child{color:var(--muted);width:45%;padding-right:12px}
   .ownuse{background:#FFF5EE;border-left:4px solid var(--yellow);border-radius:8px;padding:12px 14px;margin:0 0 14px}
   .ownuse p{margin:0 0 .4em}
+  .fine{font-size:14px;color:var(--muted);text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -472,30 +473,24 @@
       </div>
     </div>
 
+    <div class="step" data-step="name">
+      <h2>Wat is je voornaam?</h2>
+      <p class="muted">Dan maken we je Bali-profiel persoonlijk.</p>
+      <div class="fields"><input type="text" id="first" autocomplete="given-name" placeholder="Voornaam" aria-label="Voornaam" maxlength="80"></div>
+      <div class="err" id="err-name">Vul je voornaam in.</div>
+    </div>
+
     <div class="step" data-step="contact">
-      <h2>Waar mogen we je Bali-profiel naartoe sturen?</h2>
-      <p class="muted">Op de volgende pagina zie je direct je profiel. We mailen je ook een kopie.</p>
+      <h2>Op de volgende pagina zie je jouw Bali-profiel</h2>
+      <p class="muted">We sturen je graag ook de volledige, uitgebreide versie per e-mail. Naar welk e-mailadres mogen we hem sturen?</p>
       <div class="fields">
-        <label class="f" for="first">Naam</label>
-        <input type="text" id="first" autocomplete="name" placeholder="Voor- en achternaam">
         <label class="f" for="email">E-mailadres</label>
-        <input type="email" id="email" autocomplete="email" placeholder="naam@voorbeeld.nl">
-        <label class="f" for="phone">Telefoonnummer (WhatsApp)</label>
-        <div class="tel">
-          <select id="cc" aria-label="Landcode">
-            <option value="+31">🇳🇱 +31</option>
-            <option value="+32">🇧🇪 +32</option>
-            <option value="+49">🇩🇪 +49</option>
-            <option value="+62">🇮🇩 +62</option>
-            <option value="+44">🇬🇧 +44</option>
-            <option value="+41">🇨🇭 +41</option>
-            <option value="+">Ander land</option>
-          </select>
-          <input type="tel" id="phone" autocomplete="tel-national" placeholder="6 12345678">
-        </div>
-        <label class="check"><input type="checkbox" id="consent"> Ik ga akkoord dat The Bali Houses contact met mij opneemt over mijn Bali-profiel.</label>
+        <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="naam@voorbeeld.nl">
+        <label class="f" for="phone">Telefoonnummer</label>
+        <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="+31">
+        <p class="fine">Door te versturen ga je akkoord met onze <a href="/privacy" target="_blank" rel="noopener">privacyverklaring</a>.</p>
       </div>
-      <div class="err" id="err-contact">Vul je naam, een geldig e-mailadres en telefoonnummer in en geef akkoord.</div>
+      <div class="err" id="err-contact">Vul een geldig e-mailadres en telefoonnummer in.</div>
     </div>
 
     <div class="nav">
@@ -648,7 +643,7 @@ const CONFIG = {
 
 /* ============================ state & helpers ============================ */
 const A = { motive:null, wealth:null, bv:null, use:null, visited:null, weeks:null, vibe:null, budget:null, timing:null, decide:null, doubt:null };
-const FIELDS = ['first','email','cc','phone','budgetExact'];
+const FIELDS = ['first','email','phone','budgetExact'];
 const steps = [...document.querySelectorAll('.step')];
 const byName = n => steps.find(s=>s.dataset.step===n);
 const PATH_OF = { return:'investor', spread:'investor', ownvilla:'lifestyle', livelater:'lifestyle' };
@@ -696,7 +691,7 @@ function track(name, data={}){
 
 /* --- voortgang bewaren: sluiten met X behoudt de antwoorden --- */
 function save(extra){
-  const data = { A, cur, f:{}, consent:$('consent').checked, ...extra };
+  const data = { A, cur, f:{}, ...extra };
   FIELDS.forEach(id=>data.f[id]=$(id).value);
   try{ const prevDone = JSON.parse(localStorage.getItem(KEY)||'{}').done; localStorage.setItem(KEY, JSON.stringify({done:prevDone, ...data})); }catch(e){}
 }
@@ -704,7 +699,6 @@ function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }cat
 function restore(d){
   Object.assign(A, d.A||{});
   FIELDS.forEach(id=>{ if(d.f && d.f[id]!=null && d.f[id]!=='') $(id).value=d.f[id]; });
-  $('consent').checked = !!d.consent;
   document.querySelectorAll('.opts').forEach(g=>{
     const v = A[g.dataset.key];
     g.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel', v!=null && o.dataset.v===String(v)));
@@ -752,7 +746,6 @@ $('budgetExact').addEventListener('input',()=>{ $('budgetVal').textContent = eur
 function budgetAmount(){ const B=CONFIG.budget, p=+$('budgetExact').value/1000, v=B.min*Math.pow(B.max/B.min,p); const st=v<500000?5000:v<1000000?10000:25000; return Math.min(B.max,Math.max(B.min,Math.round(v/st)*st)); }
 function posOf(v){ const B=CONFIG.budget; return Math.round(Math.log(v/B.min)/Math.log(B.max/B.min)*1000); }
 function bandOf(v){ return v<100000?'lt100':v<250000?'100-250':v<500000?'250-500':v<1000000?'500-1m':'1m+'; }
-$('consent').addEventListener('change',()=>save());
 
 let started = false;
 let quizStartedAt = null;
@@ -787,7 +780,8 @@ function show(i){
 function prev(){ if(cur>0) show(cur-1); }
 function validate(){
   const s = flow()[cur], fail = id=>{$(id).style.display='block';return false;};
-  if(s==='contact') return ($('first').value.trim().length>1 && /^\S+@\S+\.\S+$/.test($('email').value.trim()) && $('phone').value.replace(/\D/g,'').length>=6 && $('consent').checked) || fail('err-contact');
+  if(s==='name') return !!$('first').value.trim() || fail('err-name');
+  if(s==='contact') return (/^\S+@\S+\.\S+$/.test($('email').value.trim()) && $('phone').value.replace(/\D/g,'').length>=6) || fail('err-contact');
   if(s==='budget'){ A.budget = budgetAmount(); return true; }
   return A[s]!=null;
 }
@@ -841,7 +835,7 @@ function finish(){
   const input = {
     v2:true,
     first:$('first').value.trim(), email:$('email').value.trim(),
-    phone:($('cc').value==='+'?'':$('cc').value+' ')+$('phone').value.trim(),
+    phone:$('phone').value.trim(),
     ...A, path:p, amount, budget:amount, route,
     showIncome: CONFIG.incomeMotives.includes(A.motive),
     bv: p==='investor' ? A.bv : 'no',
