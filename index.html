@@ -243,10 +243,6 @@
     table{font-size:13px}
   }
   /* broad quiz: fragment, placeholders, villa's, scenario's */
-  .clip{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#2A3A2A,#3E5A49);margin:10px 0 4px}
-  .clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .clip .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--cream);padding:20px}
-  .clip .play{width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
   .phbox{border:2px dashed var(--lline);border-radius:12px;padding:26px 14px;text-align:center;color:var(--muted);font-size:14px;background:#FAF7F1}
   .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
@@ -272,6 +268,11 @@
   .bbox{position:relative;width:min(100%,560px);height:min(94vh,860px);background:#fff;border-radius:16px;overflow:hidden}
   .bbox iframe{width:100%;height:100%;border:0;display:block}
   .bclose{position:absolute;top:8px;right:8px;z-index:1;width:36px;height:36px;border-radius:50%;border:0;background:rgba(27,35,24,.08);color:#1B2318;font-size:22px;line-height:1;cursor:pointer}
+  .kv{width:100%;border-collapse:collapse}
+  .kv td{padding:7px 0;border-bottom:1px solid var(--lline);vertical-align:top}
+  .kv td:first-child{color:var(--muted);width:45%;padding-right:12px}
+  .ownuse{background:#FFF5EE;border-left:4px solid var(--yellow);border-radius:8px;padding:12px 14px;margin:0 0 14px}
+  .ownuse p{margin:0 0 .4em}
 </style>
 </head>
 <body>
@@ -432,22 +433,14 @@
       </div>
     </div>
 
-    <!-- Kort fragment vlak voor de budgetvraag (bron per pad in CONFIG.clips) -->
-    <div class="step" data-step="clip">
-      <h2 id="clipTitle"></h2>
-      <div class="clip" id="clipBox"></div>
-    </div>
-
     <!-- Vragen 5 tot 9, voor iedereen -->
-    <div class="step auto" data-step="budget">
+    <div class="step" data-step="budget">
       <h2>Welk bedrag zou je willen investeren?</h2>
-      <div class="opts" data-key="budget">
-        <button class="opt" data-v="lt50">Minder dan €50.000</button>
-        <button class="opt" data-v="50-100">€50.000 tot €100.000</button>
-        <button class="opt" data-v="100-250">€100.000 tot €250.000</button>
-        <button class="opt" data-v="250-500">€250.000 tot €500.000</button>
-        <button class="opt" data-v="500-1m">€500.000 tot €1 miljoen</button>
-        <button class="opt" data-v="1m+">Meer dan €1 miljoen</button>
+      <p class="muted">Een schatting is prima.</p>
+      <div class="slider fields">
+        <div class="sval" id="budgetVal">€ 250.000</div>
+        <input type="range" id="budgetExact" min="0" max="1000" step="1" value="478" aria-label="Investeringsbedrag">
+        <div class="sends"><span>€ 50.000</span><span>€ 1.500.000</span></div>
       </div>
     </div>
 
@@ -553,27 +546,17 @@ const CONFIG = {
     rapidEngage: 1.8,
     resume: true
   },
-  // Kort fragment (15 tot 20 seconden) vlak voor de budgetvraag. Volledige .mp4-URL. Leeg = placeholder.
-  clips: {
-    investor:  { src: "", title: "Zo ziet een beheerrapport van een klant eruit", label: "Fragment uit het bewijs-hoofdstuk (15 tot 20 seconden)" },
-    lifestyle: { src: "", title: "Loop even mee door een villa", label: "Rondleiding door een villa (15 tot 20 seconden)" }
-  },
   autoOpenQuiz: false,         // de video eindigt met "klik op de knop", dus de quiz opent niet vanzelf
   autoOpenDelay: 5000,
   resumeDelay: 1500,           // terugkerende bezoeker die al begonnen was: popup sneller terug
   thankYouUrl: "bedankt.html", // pagina na het inplannen van het gesprek (FAQ-video's)
 
-  // Budgetvraag: per antwoord het bedrag waarmee we rekenen en de vervolgstap.
-  // route: julius = gesprek met Julius, agent = gesprek van 20 minuten met een adviseur,
-  // nurture = profiel per e-mail plus checklist (met optie om te bellen), checklist = alleen checklist en e-mails.
-  budgets: {
-    "lt50":    { label:"minder dan €50.000",       amount: 0,       route:"checklist" },
-    "50-100":  { label:"€50.000 tot €100.000",     amount: 0,       route:"nurture" },
-    "100-250": { label:"€100.000 tot €250.000",    amount: 175000,  route:"agent" },
-    "250-500": { label:"€250.000 tot €500.000",    amount: 375000,  route:"agent" },
-    "500-1m":  { label:"€500.000 tot €1 miljoen",  amount: 750000,  route:"agent" },
-    "1m+":     { label:"meer dan €1 miljoen",      amount: 1250000, route:"julius" }
-  },
+  // Budgetvraag: schuifbalk van budget.min tot budget.max (logaritmisch, zodat lagere bedragen meer ruimte krijgen).
+  // Vanaf bookingFrom: knop om een gesprek te plannen (julius vanaf juliusFrom, anders een adviseur). Daaronder alleen het profiel.
+  budget: { min: 50000, max: 1500000, start: 250000, bookingFrom: 100000, juliusFrom: 1000000 },
+  // Motieven waarvoor we de inkomensberekening tonen. Bij de andere (nu: "Later een deel van het jaar op Bali wonen")
+  // tonen we alleen het gebied en het soort villa.
+  incomeMotives: ["return", "spread", "ownvilla"],
   // Eigen gebruik in weken per jaar, per antwoord
   ownWeeks: { none:0, sometimes:2, weeks:4, "1-2":2, "3-4":4, "5-8":6, "8+":10 },
   weeksText: { "1-2":"1 tot 2", "3-4":"3 tot 4", "5-8":"5 tot 8", "8+":"meer dan 8" },
@@ -586,13 +569,9 @@ const CONFIG = {
     quiet:  { name:"Seseh en de kust richting Kedungu", text:"", photos:[] },
     unsure: { name:"Uluwatu en Bingin", text:"", photos:[] }   // "Dat weet ik nog niet": gebied met de beste villa-match voor het budget
   },
-  // 2 of 3 villa's per budget. Lege lijst = placeholders.
-  // Per villa: { name, area, price, beds, photo, url }
-  villas: {
-    "100-250": [], "250-500": [], "500-1m": [], "1m+": []
-  },
   // Bewijs, investeerder: een echt beheerrapport dat past bij het budget (cijfers uit hoofdstuk 6 van de VSL)
   proofInvestor: {
+    "lt100":   null,
     "100-250": { title:"Villa met één slaapkamer in Uluwatu", text:"In de afgelopen 12 maanden ruim €20.000 netto voor de eigenaar. Dat is 12,1% op de aankoopprijs.", img:"" },
     "250-500": { title:"Villa in Uluwatu, aankoopprijs €387.000", text:"92% bezetting over 12 maanden en ruim €42.000 netto. Dat is 10,9% op de aankoopprijs.", img:"" },
     "500-1m":  { title:"Villa in Uluwatu, aankoopprijs €387.000", text:"92% bezetting over 12 maanden en ruim €42.000 netto. Dat is 10,9% op de aankoopprijs.", img:"" },
@@ -670,7 +649,7 @@ const CONFIG = {
 
 /* ============================ state & helpers ============================ */
 const A = { motive:null, wealth:null, bv:null, use:null, visited:null, weeks:null, vibe:null, budget:null, timing:null, decide:null, doubt:null };
-const FIELDS = ['first','email','cc','phone'];
+const FIELDS = ['first','email','cc','phone','budgetExact'];
 const steps = [...document.querySelectorAll('.step')];
 const byName = n => steps.find(s=>s.dataset.step===n);
 const PATH_OF = { return:'investor', spread:'investor', ownvilla:'lifestyle', livelater:'lifestyle' };
@@ -750,7 +729,9 @@ function restore(d){
   $('vlabel').textContent = CONFIG.vsl.versions[VERSION].label;
 
   const d = load();
+  if(d && d.done && d.done.input && !d.done.input.v2){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); return; }
   if(d && d.done && d.done.input){ restore(d); renderResults(d.done.input); return; }
+  $('budgetExact').value = posOf(CONFIG.budget.start); $('budgetVal').textContent = eur(budgetAmount());
   let resuming = false;
   if(d){ restore(d); if(cur>0){ resuming = true; markResume(); } }
   if(CONFIG.autoOpenQuiz || resuming) setTimeout(()=>{ if(!$('modal').classList.contains('open') && $('results').style.display!=='block') openQuiz(); }, resuming ? CONFIG.resumeDelay : CONFIG.autoOpenDelay);
@@ -767,6 +748,11 @@ document.querySelectorAll('.opts').forEach(g=>{
   });
 });
 FIELDS.forEach(id=>$(id).addEventListener('input',()=>save()));
+$('budgetExact').addEventListener('input',()=>{ $('budgetVal').textContent = eur(budgetAmount()); });
+/* schuifbalk 0..1000, logaritmisch van budget.min tot budget.max */
+function budgetAmount(){ const B=CONFIG.budget, p=+$('budgetExact').value/1000, v=B.min*Math.pow(B.max/B.min,p); const st=v<500000?5000:v<1000000?10000:25000; return Math.min(B.max,Math.max(B.min,Math.round(v/st)*st)); }
+function posOf(v){ const B=CONFIG.budget; return Math.round(Math.log(v/B.min)/Math.log(B.max/B.min)*1000); }
+function bandOf(v){ return v<100000?'lt100':v<250000?'100-250':v<500000?'250-500':v<1000000?'500-1m':'1m+'; }
 $('consent').addEventListener('change',()=>save());
 
 let started = false;
@@ -777,7 +763,7 @@ function openQuiz(){
 }
 function closeQuiz(){
   $('modal').classList.remove('open'); document.body.style.overflow='';
-  stopClip(); save(); if(cur>0) markResume();
+  save(); if(cur>0) markResume();
 }
 document.addEventListener('keydown',e=>{
   if(!$('modal').classList.contains('open')) return;
@@ -793,9 +779,9 @@ function show(i){
   document.querySelector('.nav').classList.toggle('center-back', auto);
   $('backBtn').style.visibility = cur===0?'hidden':'visible';
   $('nextBtn').style.display = auto ? 'none' : '';
-  $('nextBtn').textContent = name==='contact' ? 'Bekijk mijn Bali-profiel' : name==='clip' ? 'Verder' : 'Volgende';
+  if(name==='budget') $('budgetVal').textContent = eur(budgetAmount());
+  $('nextBtn').textContent = name==='contact' ? 'Bekijk mijn Bali-profiel' : 'Volgende';
   document.querySelectorAll('.err').forEach(e=>e.style.display='none');
-  if(name==='clip') playClip(); else stopClip();
   const inp = el.querySelector('input'); if(inp && window.innerWidth>640) setTimeout(()=>inp.focus(),50);
   save();
 }
@@ -803,23 +789,14 @@ function prev(){ if(cur>0) show(cur-1); }
 function validate(){
   const s = flow()[cur], fail = id=>{$(id).style.display='block';return false;};
   if(s==='contact') return ($('first').value.trim().length>1 && /^\S+@\S+\.\S+$/.test($('email').value.trim()) && $('phone').value.replace(/\D/g,'').length>=6 && $('consent').checked) || fail('err-contact');
-  if(s==='clip') return true;
+  if(s==='budget'){ A.budget = budgetAmount(); return true; }
   return A[s]!=null;
 }
 function next(){ if(!validate()) return; const f = flow(); if(cur<f.length-1) show(cur+1); else finish(); }
 
-/* --- fragment vlak voor de budgetvraag --- */
-function playClip(){
-  const c = CONFIG.clips[path()];
-  $('clipTitle').textContent = c.title;
-  if(!c.src){ $('clipBox').innerHTML = `<div class="ph"><div><div class="play"><svg width="28" height="28" viewBox="0 0 24 24" fill="#F3EEE3"><path d="M8 5v14l11-7z"/></svg></div>${esc(c.label)}</div></div>`; return; }
-  if(!$('clipBox').querySelector('video')) $('clipBox').innerHTML = `<video src="${esc(c.src)}" playsinline controls autoplay></video>`;
-  track('quiz_clip', { path:path() });
-}
-function stopClip(){ const v = $('clipBox').querySelector('video'); if(v) v.pause(); }
-
 /* ============================== calculation ============================== */
 function villaType(price){
+  if(price<90000) return 'appartement of studio';
   if(price<130000) return '1-slaapkamer appartement of compacte villa';
   if(price<230000) return '1- tot 2-slaapkamer villa';
   if(price<330000) return '2- tot 3-slaapkamer villa';
@@ -859,19 +836,22 @@ function calc(input){
 
 /* ============================== results UI =============================== */
 function finish(){
-  const b = CONFIG.budgets[A.budget];
   const p = path();
+  const amount = budgetAmount(), B = CONFIG.budget;
+  const route = amount < B.bookingFrom ? 'profile' : amount >= B.juliusFrom ? 'julius' : 'agent';
   const input = {
+    v2:true,
     first:$('first').value.trim(), email:$('email').value.trim(),
     phone:($('cc').value==='+'?'':$('cc').value+' ')+$('phone').value.trim(),
-    ...A, path:p, amount:b.amount,
+    ...A, path:p, amount, budget:amount, route,
+    showIncome: CONFIG.incomeMotives.includes(A.motive),
     bv: p==='investor' ? A.bv : 'no',
     ownWeeks: CONFIG.ownWeeks[p==='investor' ? A.use : A.weeks] || 0
   };
-  const r = b.amount ? calc(input) : null;
-  sendLead(input, b.route, r);
-  try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION, value:b.amount||0, currency:'EUR' }); }catch(e){}
-  track('quiz_complete', { path:p, budget:A.budget, route:b.route });
+  const r = calc(input);
+  sendLead(input, route, input.showIncome ? r : null);
+  try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION, value:amount, currency:'EUR' }); }catch(e){}
+  track('quiz_complete', { path:p, budget:amount, route });
   save({ done:{input} });
   $('modal').classList.remove('open'); document.body.style.overflow='';
   renderResults(input);
@@ -900,8 +880,7 @@ function bookingClient(){
   const i = lastInput; if(!i) return null;
   const phone = String(i.phone||'').trim();
   if(!i.first || !i.email || phone.replace(/\D/g,'').length < 6) return null;
-  const b = CONFIG.budgets[i.budget] || {};
-  const parts = ['Bali-quiz ' + VERSION.toUpperCase(), 'budget ' + (b.label || i.budget)];
+  const parts = ['Bali-quiz ' + VERSION.toUpperCase(), 'budget ' + eur(i.amount)];
   if(i.decide==='partner') parts.push('wil het gesprek samen met de partner doen');
   if(i.decide==='bizpartner') parts.push('wil het gesprek samen met de zakenpartner doen');
   return { name:i.first, email:i.email, phone, description:parts.join(', ') };
@@ -918,11 +897,10 @@ function bookingDone(){
   location.href = CONFIG.thankYouUrl;
 }
 function renderResults(input){
-  const b = CONFIG.budgets[input.budget];
-  lastInput = input; lastRoute = b.route;
+  lastInput = input; lastRoute = input.route;
   try{ VP.pause(); }catch(e){}
   $('landing').style.display='none';
-  $('resultsInner').innerHTML = b.amount ? profileView(input, calc(input), b) : nurtureView(input, b);
+  $('resultsInner').innerHTML = profileView(input);
   $('results').style.display='block';
   window.scrollTo({top:0});
 }
@@ -930,46 +908,52 @@ function restart(){ try{ localStorage.removeItem(KEY); }catch(e){} location.relo
 
 const firstName = i => esc(i.first.split(/\s+/)[0]);
 const ph = t => `<div class="phbox">${esc(t)}</div>`;
+const areaOf = i => CONFIG.areas[i.path==='lifestyle' ? i.vibe : 'unsure'] || CONFIG.areas.unsure;
 
-function areaBlock(i){
-  const a = CONFIG.areas[i.vibe] || CONFIG.areas.unsure;
-  const photos = a.photos.length ? `<div class="photos">${a.photos.map(u=>`<img src="${esc(u)}" alt="${esc(a.name)}" loading="lazy">`).join('')}</div>`
-                                 : `<div class="photos">${ph('Foto van het gebied')}${ph('Foto van het gebied')}${ph('Foto van het gebied')}</div>`;
+// Wat iemand heeft ingevuld, als korte samenvatting bovenaan het profiel
+function choicesBlock(i){
+  const rows = [['Wat je zoekt', answerLabel('motive', i.motive)], ['Budget', eur(i.amount)]];
+  if(i.path==='investor'){
+    rows.push(['Waar je vermogen nu staat', answerLabel('wealth', i.wealth)]);
+    rows.push(['Structuur', i.bv==='yes' ? 'Ondernemer met een BV' : 'Privé']);
+    rows.push(['Zelf gebruiken', answerLabel('use', i.use)]);
+  } else {
+    rows.push(['Zelf gebruiken', CONFIG.weeksText[i.weeks] + ' weken per jaar']);
+    rows.push(['Sfeer', answerLabel('vibe', i.vibe)]);
+  }
+  rows.push(['Starten', answerLabel('timing', i.timing)]);
+  return `<div class="card"><h2>Jouw keuzes</h2><table class="kv">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
+}
+
+// Gebied plus het soort villa dat bij het budget past
+function areaBlock(i, r){
+  const a = areaOf(i);
+  const photos = a.photos.length ? `<div class="photos">${a.photos.map(u=>`<img src="${esc(u)}" alt="${esc(a.name)}" loading="lazy">`).join('')}</div>` : '';
   return `<div class="card">
     <h2>Het gebied dat bij je past: ${esc(a.name)}</h2>
     ${a.text?`<p>${esc(a.text)}</p>`:''}
+    <p>Met ${eur(i.amount)} kijk je naar een <b>${esc(r.villa)}</b>, met een aankoopprijs rond de ${eur(r.price)}. De rest van je budget gaat naar notaris, due diligence en begeleiding.</p>
     ${photos}
   </div>`;
 }
-function villasBlock(i){
-  const list = CONFIG.villas[i.budget] || [];
-  const items = list.length ? list.map(v=>`<div class="villa">
-      ${v.photo?`<img src="${esc(v.photo)}" alt="${esc(v.name)}" loading="lazy">`:ph('Foto van de villa')}
-      <h3>${esc(v.name)}</h3>
-      <p class="small muted">${esc([v.area, v.beds, v.price].filter(Boolean).join(' · '))}</p>
-      ${v.url?`<a class="small" href="${esc(v.url)}" target="_blank" rel="noopener">Bekijk de villa</a>`:''}
-    </div>`).join('')
-    : [1,2,3].map(n=>`<div class="villa">${ph('Foto van de villa')}<h3>Villa ${n}</h3><p class="small muted">Naam, gebied, slaapkamers en prijs</p></div>`).join('');
-  return `<div class="card">
-    <h2>Villa's binnen jouw budget</h2>
-    <div class="villas">${items}</div>
-  </div>`;
-}
-function calcBlock(i, r){
-  const life = i.path==='lifestyle';
+
+function calcBlock(i, r, r0){
   const own = i.ownWeeks>0;
   const row=(name,key,neg,cls='')=>`<tr class="${cls}"><td>${name}</td>${['low','mid','high'].map(k=>`<td class="${neg?'neg':''}">${neg?'- ':''}${eur(r.s[k][key])}</td>`).join('')}</tr>`;
   const rowPct=(name,fn)=>`<tr class="sub"><td>${name}</td>${['low','mid','high'].map(k=>`<td>${fn(r.s[k])}</td>`).join('')}</tr>`;
   const idTaxLabel = r.route==='company' ? 'Indonesische winstbelasting PT PMA (11%)' : 'Indonesische belasting (10%)';
+  const ownNote = own ? `<div class="ownuse">
+      <p><b>Je eigen gebruik kost inkomsten.</b> Zonder eigen gebruik levert deze villa naar verwachting ${eur(r0.s.mid.net)} per jaar op. Met jouw ${i.ownWeeks} weken per jaar is dat ${eur(r.s.mid.net)}: ${eur(r0.s.mid.net - r.s.mid.net)} minder.</p>
+      <p class="small muted">Kom je in het hoogseizoen (juli, augustus en december), dan is het verschil groter, omdat de villa dan het meest oplevert.</p>
+    </div>` : '';
   return `<div class="card">
-    <h2>${life ? 'Wat de villa naast je eigen weken oplevert' : 'Je berekening'}</h2>
-    <p class="muted small">${life
-      ? `Je eigen ${CONFIG.weeksText[i.weeks]} weken zijn uit de verhuurkalender gehaald. Eigen gebruik verlaagt de inkomsten, het meest in het hoogseizoen (juli, augustus en december).`
-      : `Laag, midden en hoog scenario na kosten en ${r.route==='company'?'11% Indonesische winstbelasting':'10% Indonesische belasting'}, voor een ${r.villa}.`}</p>
+    <h2>Wat de villa je naar verwachting oplevert</h2>
+    <p class="muted small">Netto per jaar na alle kosten en ${r.route==='company'?'11% Indonesische winstbelasting':'10% Indonesische belasting'}${own?`, na aftrek van jouw ${i.ownWeeks} weken eigen gebruik`:''}.</p>
     <div class="scen3">
-      ${['low','mid','high'].map(k=>`<div class="${k==='mid'?'mid':''}"><div class="lbl">${r.s[k].label}</div><b>${eur(r.s[k].net)}</b><span class="small muted">per jaar, ${pct(r.s[k].yieldOwn)}</span></div>`).join('')}
+      ${['low','mid','high'].map(k=>`<div class="${k==='mid'?'mid':''}"><div class="lbl">${r.s[k].label}</div><b>${eur(r.s[k].net)}</b><span class="small muted">per jaar, ${eur(r.s[k].monthly)} per maand</span></div>`).join('')}
     </div>
-    ${life?'':`<p class="small">Hetzelfde bedrag op een Nederlandse spaarrekening: <b>${eur(r.nlSavings)}</b> per jaar, na ${r.route==='company'?'vennootschapsbelasting':'box 3'}.</p>`}
+    ${ownNote}
+    <p class="small">Hetzelfde bedrag op een Nederlandse spaarrekening: <b>${eur(r.nlSavings)}</b> per jaar, na ${r.route==='company'?'vennootschapsbelasting':'box 3'}.</p>
     <details class="how">
       <summary>Bekijk de hele berekening</summary>
       <table>
@@ -992,76 +976,65 @@ function calcBlock(i, r){
         ${row(idTaxLabel,'withholding',true)}
         ${row('Netto per jaar','net',false,'tot')}
         ${row('Netto per maand','monthly',false)}
+        ${rowPct('Netto rendement op je investering', s=>pct(s.yieldOwn))}
       </table>
-      <p class="small muted mt">We rekenen met ${eur(r.total)}, het midden van je budget. De omzet en bezetting zijn gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden. Dit is een schatting, geen garantie of belastingadvies. In het gesprek rekenen we met de cijfers van concrete projecten.</p>
+      <p class="small muted mt">De omzet en bezetting zijn gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden. Dit is een schatting, geen garantie of belastingadvies. In het gesprek rekenen we met de cijfers van concrete projecten.</p>
     </details>
   </div>`;
 }
 function proofBlock(i){
-  const p = i.path==='lifestyle' ? CONFIG.proofLifestyle : CONFIG.proofInvestor[i.budget];
-  const title = i.path==='lifestyle' ? 'Een klant die zelf in de villa verblijft' : 'Een echt beheerrapport';
-  if(!p) return `<div class="card"><h2>${title}</h2>${ph(i.path==='lifestyle' ? 'Klantverhaal: eigen gebruik en verhuur de rest van het jaar' : 'Beheerrapport dat past bij dit budget')}</div>`;
-  return `<div class="card"><h2>${title}</h2>
+  const p = CONFIG.proofInvestor[bandOf(i.amount)];
+  if(!p) return '';
+  return `<div class="card"><h2>Een echt beheerrapport</h2>
     ${p.img?`<img class="proofimg" src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:''}
     <h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
-    ${i.path==='lifestyle'?'':'<p class="small muted">Niet elke villa doet dit. Daarom is de keuze van het project en de locatie het belangrijkste wat we voor je doen.</p>'}</div>`;
+    <p class="small muted">Niet elke villa doet dit. Daarom is de keuze van het project en de locatie het belangrijkste wat we voor je doen.</p></div>`;
 }
 function doubtBlock(i){
   const d = CONFIG.doubts[i.doubt]; if(!d) return '';
   const extra = (i.doubt==='tax' && i.path==='investor' && i.bv==='yes') ? ' Koop je als ondernemer via een PT PMA, dan betaalt die 11% Indonesische winstbelasting. Ook dat is in je berekening verwerkt.' : '';
   return `<div class="card"><p class="small muted">Je grootste twijfel: ${esc(d.q.toLowerCase())}</p><p>${esc(d.a + extra)}</p></div>`;
 }
-function nextStepBlock(i, b){
-  const julius = b.route==='julius';
+function nextStepBlock(i){
+  const a = areaOf(i);
+  const julius = i.route==='julius';
   const both = i.decide==='partner' ? '<p class="small dim">Plan het gesprek op een moment waarop jij en je partner er allebei bij kunnen zijn.</p>'
              : i.decide==='bizpartner' ? '<p class="small dim">Plan het gesprek op een moment waarop jij en je zakenpartner er allebei bij kunnen zijn.</p>' : '';
   return `<div class="cta">
-    <h2>${julius ? 'Plan een gesprek met Julius' : 'Plan een gesprek van 20 minuten'}</h2>
-    <p class="dim">${julius
-      ? 'Julius Sanders, oprichter van The Bali Houses, laat je zien welke projecten bij jouw budget en situatie passen, met hun eigen cijfers.'
-      : 'Een van onze adviseurs laat je de villa\'s zien die bij jouw profiel passen, met per villa de berekening.'}</p>
+    <h2>Bekijk 3 projecten in ${esc(a.name)} binnen jouw budget</h2>
+    <p class="dim">In een gesprek van ${julius?'30':'20'} minuten laat ${julius ? 'Julius Sanders, oprichter van The Bali Houses,' : 'een van onze adviseurs'} je 3 projecten zien in ${esc(a.name)} die passen bij ${eur(i.amount)}${i.showIncome ? ', met per villa de berekening' : ''}.</p>
     <ul>${CONFIG.callPoints.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
     <button class="btn-y" onclick="openBooking()">Plan een gesprek</button>
     ${both}
-    <p class="small dim" style="margin:16px 0 0">Je ontvangt je Bali-profiel ook per e-mail op ${esc(i.email)}.</p>
   </div>`;
 }
 
-function profileView(i, r, b){
-  const life = i.path==='lifestyle';
+function profileView(i){
+  const r = calc(i);
+  const a = areaOf(i);
+  const r0 = i.ownWeeks>0 ? calc({ ...i, ownWeeks:0 }) : r;
   const lo = eur(r.s.low.net), hi = eur(r.s.high.net);
-  const headline = life
-    ? `Jouw eigen villa op Bali: ${CONFIG.weeksText[i.weeks]} weken per jaar voor jezelf, en naar verwachting nog ${lo} tot ${hi} per jaar aan inkomsten.`
-    : `Met ${eur(r.total)} kun je naar verwachting ${lo} tot ${hi} per jaar verdienen.`;
-  const structure = (!life && i.bv==='yes') ? 'Als ondernemer kun je via een PT PMA kopen.' : 'Je kunt op eigen naam kopen.';
-  const blocks = life
-    ? [areaBlock(i), villasBlock(i), calcBlock(i, r)]
-    : [calcBlock(i, r), villasBlock(i)];
+  let headline;
+  if(!i.showIncome) headline = `Jouw plek op Bali: ${a.name}, met een ${r.villa} binnen ${eur(i.amount)}.`;
+  else if(i.path==='lifestyle') headline = `Jouw eigen villa op Bali: ${CONFIG.weeksText[i.weeks]} weken per jaar voor jezelf, en naar verwachting nog ${lo} tot ${hi} per jaar aan inkomsten.`;
+  else headline = `Met ${eur(i.amount)} kun je naar verwachting ${lo} tot ${hi} per jaar verdienen${i.ownWeeks>0?', ook na je eigen weken in de villa':''}.`;
+  const structure = (i.path==='investor' && i.bv==='yes') ? 'Als ondernemer kun je via een PT PMA kopen.' : 'Je kunt op eigen naam kopen.';
+  const booking = i.route!=='profile';
+  const blocks = [];
+  if(booking) blocks.push(nextStepBlock(i));
+  if(i.path==='lifestyle' || !i.showIncome){ blocks.push(areaBlock(i, r)); if(i.showIncome) blocks.push(calcBlock(i, r, r0)); }
+  else { blocks.push(calcBlock(i, r, r0)); blocks.push(areaBlock(i, r)); }
+  if(i.showIncome) blocks.push(proofBlock(i));
+  blocks.push(choicesBlock(i));
+  blocks.push(doubtBlock(i));
   return `
   <p class="dim">${firstName(i)}, jouw Bali-profiel</p>
-  <h1>${headline}</h1>
-  ${nextStepBlock(i, b)}
+  <h1>${esc(headline)}</h1>
   ${blocks.join('')}
-  ${proofBlock(i)}
-  ${doubtBlock(i)}
-  <div class="notes"><p><b>Structuur.</b> ${structure} In het gesprek lopen we door welke route bij jouw situatie past.</p></div>
-  <div class="center mt"><button class="btn-y" onclick="openBooking()">Plan een gesprek</button></div>
+  <div class="notes"><p><b>Structuur.</b> ${structure}${booking ? ' In het gesprek lopen we door welke route bij jouw situatie past.' : ''}</p></div>
+  ${booking ? '<div class="center mt"><button class="btn-y" onclick="openBooking()">Plan een gesprek</button></div>' : ''}
+  <p class="center small dim mt">Je ontvangt je Bali-profiel ook per e-mail op ${esc(i.email)}.</p>
   <p class="center small dim mt"><a href="#" onclick="restart();return false">Opnieuw invullen</a></p>`;
-}
-
-function nurtureView(i, b){
-  const call = b.route==='nurture';
-  const life = i.path==='lifestyle';
-  return `
-  <p class="dim">${firstName(i)}, jouw Bali-profiel</p>
-  <h1>Bedankt voor je antwoorden</h1>
-  ${life ? areaBlock(i) : ''}
-  <div class="card">
-    <p>De villa's die wij begeleiden beginnen rond de ${eur(100000)} inclusief kosten. ${call ? 'Je Bali-profiel staat in je mailbox' : 'We sturen je'} de checklist "Waar je op let voordat je op Bali koopt", en de komende weken voorbeelden van villa's en wat ze opleveren.</p>
-    ${CONFIG.checklistUrl ? `<a class="btn" href="${esc(CONFIG.checklistUrl)}" target="_blank" rel="noopener">Download de checklist</a>` : ph('Knop naar de checklist')}
-  </div>
-  ${call ? `<div class="cta"><h2>Liever direct je situatie bespreken?</h2><p class="dim">Plan een kort gesprek met een van onze adviseurs.</p><button class="btn-y" onclick="openBooking()">Plan een gesprek</button></div>` : ''}
-  <p class="center small dim"><a href="#" onclick="restart();return false">Opnieuw invullen</a></p>`;
 }
 
 function sendLead(input, route, r){
@@ -1141,6 +1114,7 @@ function leadMessage(input, route, r){
     const h = st.querySelector('h2');
     lines.push((h ? h.textContent.trim() : k) + ' ' + answerLabel(k, input[k]));
   });
+  lines.push('Budget: ' + eur(input.amount));
   if(r) lines.push('Berekening: ' + r.villa + ', investering ' + eur(r.total) + ', netto per jaar ' + eur(r.s.low.net) + ' / ' + eur(r.s.mid.net) + ' / ' + eur(r.s.high.net));
   const ad = ['utm_source','utm_campaign','utm_content'].map(k=>params.get(k) ? k+'='+params.get(k) : '').filter(Boolean);
   if(ad.length) lines.push('Advertentie: ' + ad.join(', '));
