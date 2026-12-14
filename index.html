@@ -1072,7 +1072,8 @@ async function postLead(input, route, r){
   const body = JSON.stringify({
     source:'lp_broad_quiz_' + VERSION, name:input.first, email:input.email,
     phone:String(input.phone||'').trim() || null, message:leadMessage(input, route, r),
-    website:'', started_at_ms:quizStartedAt
+    website:'', started_at_ms:quizStartedAt,
+    broad:{ version:VERSION, amount:input.amount, motive:input.motive, path:input.path, bv:input.bv||null, use:input.use||null, weeks:input.weeks||null, vibe:input.vibe||null, decide:input.decide||null }
   });
   for(let i=0;i<3;i++){
     try{
