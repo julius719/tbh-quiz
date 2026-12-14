@@ -274,6 +274,13 @@
   .ownuse{background:#FFF5EE;border-left:4px solid var(--yellow);border-radius:8px;padding:12px 14px;margin:0 0 14px}
   .ownuse p{margin:0 0 .4em}
   .fine{font-size:14px;color:var(--muted);text-align:center;margin:12px 0 0}
+  .rstep{display:none}
+  .rstep.active{display:block;animation:pop .2s}
+  .res .big.place{font-size:clamp(28px,5vw,40px)}
+  .res .area{color:var(--ink);font-size:15px;margin:0 auto 20px;max-width:560px}
+  .res .ownuse{text-align:left;max-width:560px;margin:0 auto 16px}
+  .res-how{text-align:left;margin-top:20px}
+  .res-how table{font-size:13px}
 </style>
 </head>
 <body>
@@ -492,6 +499,8 @@
       </div>
       <div class="err" id="err-contact">Vul een geldig e-mailadres en telefoonnummer in.</div>
     </div>
+
+    <div class="rstep" id="resultStep"><div id="resultBox"></div></div>
 
     <div class="nav">
       <button class="back" id="backBtn" onclick="prev()">&larr; Terug</button>
@@ -723,11 +732,11 @@ function restore(d){
 
   const d = load();
   if(d && d.done && d.done.input && !d.done.input.v2){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); return; }
-  if(d && d.done && d.done.input){ restore(d); renderResults(d.done.input); return; }
+  if(d && d.done && d.done.input){ restore(d); lastInput = d.done.input; lastRoute = lastInput.route; markResume(); setTimeout(()=>{ if(!$('modal').classList.contains('open')) openQuiz(); }, CONFIG.resumeDelay); return; }
   $('budgetExact').value = posOf(CONFIG.budget.start); $('budgetVal').textContent = eur(budgetAmount());
   let resuming = false;
   if(d){ restore(d); if(cur>0){ resuming = true; markResume(); } }
-  if(CONFIG.autoOpenQuiz || resuming) setTimeout(()=>{ if(!$('modal').classList.contains('open') && $('results').style.display!=='block') openQuiz(); }, resuming ? CONFIG.resumeDelay : CONFIG.autoOpenDelay);
+  if(CONFIG.autoOpenQuiz || resuming) setTimeout(()=>{ if(!$('modal').classList.contains('open')) openQuiz(); }, resuming ? CONFIG.resumeDelay : CONFIG.autoOpenDelay);
 })();
 
 /* --- quiz interactie --- */
@@ -750,15 +759,17 @@ function bandOf(v){ return v<100000?'lt100':v<250000?'100-250':v<500000?'250-500
 let started = false;
 let quizStartedAt = null;
 function openQuiz(){
-  $('modal').classList.add('open'); document.body.style.overflow='hidden'; try{ VP.pause(); }catch(e){} show(cur);
+  $('modal').classList.add('open'); document.body.style.overflow='hidden'; try{ VP.pause(); }catch(e){}
+  if(lastInput) showResult(); else show(cur);
   if(!started){ started = true; quizStartedAt = Date.now(); track('quiz_start'); }
 }
 function closeQuiz(){
   $('modal').classList.remove('open'); document.body.style.overflow='';
+  if(lastInput) return;
   save(); if(cur>0) markResume();
 }
 document.addEventListener('keydown',e=>{
-  if(!$('modal').classList.contains('open')) return;
+  if(!$('modal').classList.contains('open') || lastInput) { if(e.key==='Escape' && $('modal').classList.contains('open') && !$('bookModal').classList.contains('open')) closeQuiz(); return; }
   if(e.key==='Escape') closeQuiz();
   if(e.key==='Enter'){ e.preventDefault(); next(); }
 });
@@ -824,7 +835,8 @@ function calc(input){
   let nlSavings;
   if(route==='company'){ nlSavings = ownMoney*CONFIG.nl.savingsRate; nlSavings -= vpb(nlSavings); }
   else nlSavings = ownMoney*CONFIG.nl.savingsRate - ownMoney*T.box3Savings*T.box3Rate;
-  return { total, price, purchaseCosts, m2, ownMoney, route, villa:villaType(price), s:out, nlSavings };
+  const nlRental = route==='company' ? ownMoney*CONFIG.nl.rentalNetYield - vpb(ownMoney*CONFIG.nl.rentalNetYield) : ownMoney*CONFIG.nl.rentalNetYield - ownMoney*T.box3Other*T.box3Rate;
+  return { total, price, purchaseCosts, m2, ownMoney, route, villa:villaType(price), s:out, nlSavings, nlRental };
 }
 
 /* ============================== results UI =============================== */
@@ -846,8 +858,8 @@ function finish(){
   try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION, value:amount, currency:'EUR' }); }catch(e){}
   track('quiz_complete', { path:p, budget:amount, route });
   save({ done:{input} });
-  $('modal').classList.remove('open'); document.body.style.overflow='';
-  renderResults(input);
+  lastInput = input; lastRoute = route;
+  showResult();
 }
 function markResume(){ $('heroBtn').classList.add('pin'); $('resumeNote').style.display='block'; document.querySelectorAll('.quizLabel').forEach(l=>l.textContent='Ga verder met de quiz'); }
 
@@ -889,145 +901,84 @@ function bookingDone(){
   try{ const d = JSON.parse(localStorage.getItem(KEY)||'{}'); d.booked = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){}
   location.href = CONFIG.thankYouUrl;
 }
-function renderResults(input){
-  lastInput = input; lastRoute = input.route;
-  try{ VP.pause(); }catch(e){}
-  $('landing').style.display='none';
-  $('resultsInner').innerHTML = profileView(input);
-  $('results').style.display='block';
-  window.scrollTo({top:0});
-}
 function restart(){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }
 
 const firstName = i => esc(i.first.split(/\s+/)[0]);
-const ph = t => `<div class="phbox">${esc(t)}</div>`;
 const areaOf = i => CONFIG.areas[i.path==='lifestyle' ? i.vibe : 'unsure'] || CONFIG.areas.unsure;
 
-// Wat iemand heeft ingevuld, als korte samenvatting bovenaan het profiel
-function choicesBlock(i){
-  const rows = [['Wat je zoekt', answerLabel('motive', i.motive)], ['Budget', eur(i.amount)]];
-  if(i.path==='investor'){
-    rows.push(['Waar je vermogen nu staat', answerLabel('wealth', i.wealth)]);
-    rows.push(['Structuur', i.bv==='yes' ? 'Ondernemer met een BV' : 'Privé']);
-    rows.push(['Zelf gebruiken', answerLabel('use', i.use)]);
+/* --- uitkomst in de popup, zoals de originele quiz: bedrag, bandbreedte, vergelijking, daarna het gesprek --- */
+function popupProfile(i){
+  const r = calc(i), a = areaOf(i), m = r.s.mid;
+  const r0 = i.ownWeeks>0 ? calc({ ...i, ownWeeks:0 }) : r;
+  const booking = i.route!=='profile';
+  const both = i.decide==='partner' ? '<p class="small muted mt">Plan het gesprek op een moment waarop jij en je partner er allebei bij kunnen zijn.</p>'
+             : i.decide==='bizpartner' ? '<p class="small muted mt">Plan het gesprek op een moment waarop jij en je zakenpartner er allebei bij kunnen zijn.</p>' : '';
+  const place = `<p class="area"><b>Gebied dat bij je past:</b> ${esc(a.name)}<br>Met ${eur(i.amount)} kijk je naar een ${esc(r.villa)}.</p>`;
+  let top;
+  if(!i.showIncome){
+    top = `<p class="lead">${firstName(i)}, jouw plek op Bali:</p>
+      <div class="big place">${esc(a.name)}</div>
+      <p class="per">Met ${eur(i.amount)} kijk je naar een ${esc(r.villa)}.</p>
+      <p class="range">De rest van je budget gaat naar notaris, due diligence en begeleiding.</p>`;
   } else {
-    rows.push(['Zelf gebruiken', CONFIG.weeksText[i.weeks] + ' weken per jaar']);
-    rows.push(['Sfeer', answerLabel('vibe', i.vibe)]);
+    const lead = i.path==='lifestyle'
+      ? `${firstName(i)}, met ${eur(i.amount)} heb je een eigen villa op Bali, ${CONFIG.weeksText[i.weeks]} weken per jaar voor jezelf, en daarnaast naar verwachting:`
+      : `${firstName(i)}, met ${eur(i.amount)} kun je met een villa op Bali verwachten:`;
+    top = `<p class="lead">${lead}</p>
+      <div class="big">${eur(m.net)}</div>
+      <p class="per">netto per jaar, dat is ${eur(m.monthly)} per maand</p>
+      <p class="range">Na alle kosten en belastingen. Bandbreedte ${eur(r.s.low.net)} tot ${eur(r.s.high.net)} per jaar.</p>
+      ${i.ownWeeks>0 ? `<div class="ownuse"><p><b>Minder inkomen door je eigen gebruik.</b> Zonder eigen gebruik zou dit ${eur(r0.s.mid.net)} per jaar zijn. Jouw ${i.ownWeeks} weken kosten naar schatting ${eur(r0.s.mid.net - m.net)} aan gemiste huur, en meer als je in juli, augustus of december komt.</p></div>` : ''}
+      <div class="cmp">
+        <div class="hl"><b>${eur(m.net)}</b>Villa op Bali</div>
+        <div><b>${eur(r.nlRental)}</b>Verhuurwoning NL</div>
+        <div><b>${eur(r.nlSavings)}</b>Spaarrekening NL</div>
+      </div>
+      ${place}`;
   }
-  rows.push(['Starten', answerLabel('timing', i.timing)]);
-  return `<div class="card"><h2>Jouw keuzes</h2><table class="kv">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`;
-}
-
-// Gebied plus het soort villa dat bij het budget past
-function areaBlock(i, r){
-  const a = areaOf(i);
-  const photos = a.photos.length ? `<div class="photos">${a.photos.map(u=>`<img src="${esc(u)}" alt="${esc(a.name)}" loading="lazy">`).join('')}</div>` : '';
-  return `<div class="card">
-    <h2>Het gebied dat bij je past: ${esc(a.name)}</h2>
-    ${a.text?`<p>${esc(a.text)}</p>`:''}
-    <p>Met ${eur(i.amount)} kijk je naar een <b>${esc(r.villa)}</b>, met een aankoopprijs rond de ${eur(r.price)}. De rest van je budget gaat naar notaris, due diligence en begeleiding.</p>
-    ${photos}
+  const cta = booking
+    ? `<h2 class="cta-t">Bekijk 3 projecten in ${esc(a.name)} die passen bij jouw budget</h2>
+       <button class="go" onclick="openBooking()">Plan een gesprek</button>${both}`
+    : `<p class="muted">Je Bali-profiel staat ook in je mailbox op ${esc(i.email)}.</p>`;
+  return `<div class="res">
+    ${top}
+    ${cta}
+    ${i.showIncome ? `<details class="how res-how"><summary>Bekijk de hele berekening</summary>${calcTable(i, r)}</details>` : ''}
+    <button class="skip" onclick="restart()">Opnieuw invullen</button>
   </div>`;
 }
-
-function calcBlock(i, r, r0){
-  const own = i.ownWeeks>0;
+function calcTable(i, r){
   const row=(name,key,neg,cls='')=>`<tr class="${cls}"><td>${name}</td>${['low','mid','high'].map(k=>`<td class="${neg?'neg':''}">${neg?'- ':''}${eur(r.s[k][key])}</td>`).join('')}</tr>`;
   const rowPct=(name,fn)=>`<tr class="sub"><td>${name}</td>${['low','mid','high'].map(k=>`<td>${fn(r.s[k])}</td>`).join('')}</tr>`;
   const idTaxLabel = r.route==='company' ? 'Indonesische winstbelasting PT PMA (11%)' : 'Indonesische belasting (10%)';
-  const ownNote = own ? `<div class="ownuse">
-      <p><b>Je eigen gebruik kost inkomsten.</b> Zonder eigen gebruik levert deze villa naar verwachting ${eur(r0.s.mid.net)} per jaar op. Met jouw ${i.ownWeeks} weken per jaar is dat ${eur(r.s.mid.net)}: ${eur(r0.s.mid.net - r.s.mid.net)} minder.</p>
-      <p class="small muted">Kom je in het hoogseizoen (juli, augustus en december), dan is het verschil groter, omdat de villa dan het meest oplevert.</p>
-    </div>` : '';
-  return `<div class="card">
-    <h2>Wat de villa je naar verwachting oplevert</h2>
-    <p class="muted small">Netto per jaar na alle kosten en ${r.route==='company'?'11% Indonesische winstbelasting':'10% Indonesische belasting'}${own?`, na aftrek van jouw ${i.ownWeeks} weken eigen gebruik`:''}.</p>
-    <div class="scen3">
-      ${['low','mid','high'].map(k=>`<div class="${k==='mid'?'mid':''}"><div class="lbl">${r.s[k].label}</div><b>${eur(r.s[k].net)}</b><span class="small muted">per jaar, ${eur(r.s[k].monthly)} per maand</span></div>`).join('')}
-    </div>
-    ${ownNote}
-    <p class="small">Hetzelfde bedrag op een Nederlandse spaarrekening: <b>${eur(r.nlSavings)}</b> per jaar, na ${r.route==='company'?'vennootschapsbelasting':'box 3'}.</p>
-    <details class="how">
-      <summary>Bekijk de hele berekening</summary>
-      <table>
-        <tr><th></th><th>Laag</th><th>Midden</th><th>Hoog</th></tr>
-        <tr class="sec"><td colspan="4">Aankoop</td></tr>
-        <tr><td>Aankoopprijs villa</td><td colspan="3">${eur(r.price)}</td></tr>
-        <tr class="sub"><td>Notaris, due diligence en begeleiding</td><td colspan="3">${eur(r.purchaseCosts)}</td></tr>
-        <tr class="sub"><td>Totale investering</td><td colspan="3">${eur(r.total)}</td></tr>
-        <tr class="sec"><td colspan="4">Verhuur</td></tr>
-        ${rowPct('Gemiddelde nachtprijs', s=>eur(s.adr))}
-        ${rowPct('Gemiddelde bezetting', s=>pct(s.occupancy))}
-        ${row('Bruto huuromzet','grossFull',false)}
-        ${own?row('Eigen gebruik ('+i.ownWeeks+' weken)','ownUse',true):''}
-        ${row('Boekingsplatforms (16%)','ota',true)}
-        ${row('Beheer (15%)','mgmt',true)}
-        ${row('Hotel- en toeristenbelasting (10%)','pb1',true)}
-        ${row('Vaste lasten (energie, personeel, onderhoud)','running',true)}
-        ${r.route==='company'?row('Kosten PT PMA (boekhouding, aangiftes)','ptpma',true):''}
-        ${row('Netto vóór belasting','netBeforeTax',false,'tot')}
-        ${row(idTaxLabel,'withholding',true)}
-        ${row('Netto per jaar','net',false,'tot')}
-        ${row('Netto per maand','monthly',false)}
-        ${rowPct('Netto rendement op je investering', s=>pct(s.yieldOwn))}
-      </table>
-      <p class="small muted mt">De omzet en bezetting zijn gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden. Dit is een schatting, geen garantie of belastingadvies. In het gesprek rekenen we met de cijfers van concrete projecten.</p>
-    </details>
-  </div>`;
+  return `<table>
+      <tr><th></th><th>Laag</th><th>Midden</th><th>Hoog</th></tr>
+      <tr class="sec"><td colspan="4">Aankoop</td></tr>
+      <tr><td>Aankoopprijs villa</td><td colspan="3">${eur(r.price)}</td></tr>
+      <tr class="sub"><td>Notaris, due diligence en begeleiding</td><td colspan="3">${eur(r.purchaseCosts)}</td></tr>
+      <tr class="sec"><td colspan="4">Verhuur</td></tr>
+      ${rowPct('Gemiddelde nachtprijs', s=>eur(s.adr))}
+      ${rowPct('Gemiddelde bezetting', s=>pct(s.occupancy))}
+      ${row('Bruto huuromzet','grossFull',false)}
+      ${i.ownWeeks>0?row('Eigen gebruik ('+i.ownWeeks+' weken)','ownUse',true):''}
+      ${row('Boekingsplatforms (16%)','ota',true)}
+      ${row('Beheer (15%)','mgmt',true)}
+      ${row('Hotel- en toeristenbelasting (10%)','pb1',true)}
+      ${row('Vaste lasten (energie, personeel, onderhoud)','running',true)}
+      ${r.route==='company'?row('Kosten PT PMA (boekhouding, aangiftes)','ptpma',true):''}
+      ${row('Netto vóór belasting','netBeforeTax',false,'tot')}
+      ${row(idTaxLabel,'withholding',true)}
+      ${row('Netto per jaar','net',false,'tot')}
+      ${rowPct('Netto rendement op je investering', s=>pct(s.yieldOwn))}
+    </table>
+    <p class="small muted mt">Gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden. Een schatting, geen garantie of belastingadvies.</p>`;
 }
-function proofBlock(i){
-  const p = CONFIG.proofInvestor[bandOf(i.amount)];
-  if(!p) return '';
-  return `<div class="card"><h2>Een echt beheerrapport</h2>
-    ${p.img?`<img class="proofimg" src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:''}
-    <h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
-    <p class="small muted">Niet elke villa doet dit. Daarom is de keuze van het project en de locatie het belangrijkste wat we voor je doen.</p></div>`;
-}
-function doubtBlock(i){
-  const d = CONFIG.doubts[i.doubt]; if(!d) return '';
-  const extra = (i.doubt==='tax' && i.path==='investor' && i.bv==='yes') ? ' Koop je als ondernemer via een PT PMA, dan betaalt die 11% Indonesische winstbelasting. Ook dat is in je berekening verwerkt.' : '';
-  return `<div class="card"><p class="small muted">Je grootste twijfel: ${esc(d.q.toLowerCase())}</p><p>${esc(d.a + extra)}</p></div>`;
-}
-function nextStepBlock(i){
-  const a = areaOf(i);
-  const julius = i.route==='julius';
-  const both = i.decide==='partner' ? '<p class="small dim">Plan het gesprek op een moment waarop jij en je partner er allebei bij kunnen zijn.</p>'
-             : i.decide==='bizpartner' ? '<p class="small dim">Plan het gesprek op een moment waarop jij en je zakenpartner er allebei bij kunnen zijn.</p>' : '';
-  return `<div class="cta">
-    <h2>Bekijk 3 projecten in ${esc(a.name)} binnen jouw budget</h2>
-    <p class="dim">In een gesprek van ${julius?'30':'20'} minuten laat ${julius ? 'Julius Sanders, oprichter van The Bali Houses,' : 'een van onze adviseurs'} je 3 projecten zien in ${esc(a.name)} die passen bij ${eur(i.amount)}${i.showIncome ? ', met per villa de berekening' : ''}.</p>
-    <ul>${CONFIG.callPoints.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-    <button class="btn-y" onclick="openBooking()">Plan een gesprek</button>
-    ${both}
-  </div>`;
-}
-
-function profileView(i){
-  const r = calc(i);
-  const a = areaOf(i);
-  const r0 = i.ownWeeks>0 ? calc({ ...i, ownWeeks:0 }) : r;
-  const lo = eur(r.s.low.net), hi = eur(r.s.high.net);
-  let headline;
-  if(!i.showIncome) headline = `Jouw plek op Bali: ${a.name}, met een ${r.villa} binnen ${eur(i.amount)}.`;
-  else if(i.path==='lifestyle') headline = `Jouw eigen villa op Bali: ${CONFIG.weeksText[i.weeks]} weken per jaar voor jezelf, en naar verwachting nog ${lo} tot ${hi} per jaar aan inkomsten.`;
-  else headline = `Met ${eur(i.amount)} kun je naar verwachting ${lo} tot ${hi} per jaar verdienen${i.ownWeeks>0?', ook na je eigen weken in de villa':''}.`;
-  const structure = (i.path==='investor' && i.bv==='yes') ? 'Als ondernemer kun je via een PT PMA kopen.' : 'Je kunt op eigen naam kopen.';
-  const booking = i.route!=='profile';
-  const blocks = [];
-  if(booking) blocks.push(nextStepBlock(i));
-  if(i.path==='lifestyle' || !i.showIncome){ blocks.push(areaBlock(i, r)); if(i.showIncome) blocks.push(calcBlock(i, r, r0)); }
-  else { blocks.push(calcBlock(i, r, r0)); blocks.push(areaBlock(i, r)); }
-  if(i.showIncome) blocks.push(proofBlock(i));
-  blocks.push(choicesBlock(i));
-  blocks.push(doubtBlock(i));
-  return `
-  <p class="dim">${firstName(i)}, jouw Bali-profiel</p>
-  <h1>${esc(headline)}</h1>
-  ${blocks.join('')}
-  <div class="notes"><p><b>Structuur.</b> ${structure}${booking ? ' In het gesprek lopen we door welke route bij jouw situatie past.' : ''}</p></div>
-  ${booking ? '<div class="center mt"><button class="btn-y" onclick="openBooking()">Plan een gesprek</button></div>' : ''}
-  <p class="center small dim mt">Je ontvangt je Bali-profiel ook per e-mail op ${esc(i.email)}.</p>
-  <p class="center small dim mt"><a href="#" onclick="restart();return false">Opnieuw invullen</a></p>`;
+function showResult(){
+  $('resultBox').innerHTML = popupProfile(lastInput);
+  steps.forEach(s=>s.classList.remove('active'));
+  $('resultStep').classList.add('active');
+  $('bar').parentElement.style.display = 'none';
+  document.querySelector('.nav').style.display = 'none';
 }
 
 function sendLead(input, route, r){
