@@ -290,7 +290,7 @@
   <div class="wrap">
     <div class="hero">
       <h1 id="headline" class="narrow">Kom erachter wat een villa op Bali voor jou kan betekenen.</h1>
-      <p class="sub" id="subline">Beantwoord 9 korte vragen en zie direct jouw persoonlijke Bali-profiel: de plek die bij je past, villa's binnen jouw budget en wat het je naar verwachting oplevert.</p>
+      <p class="sub" id="subline">Beantwoord 9 korte vragen en zie direct jouw persoonlijke berekening: wat een villa op Bali je naar verwachting oplevert, de plek die bij je past en wat je voor jouw budget kunt kopen.</p>
       <!-- VSL-player: versie A of B van de video van Julius (bron in CONFIG.vsl.versions) -->
       <div class="player novid" id="player">
         <video id="pv" playsinline preload="metadata"></video>
@@ -482,13 +482,13 @@
 
     <div class="step" data-step="name">
       <h2>Wat is je voornaam?</h2>
-      <p class="muted">Dan maken we je Bali-profiel persoonlijk.</p>
+      <p class="muted">Dan maken we je <span class="resultWord">berekening</span> persoonlijk.</p>
       <div class="fields"><input type="text" id="first" autocomplete="given-name" placeholder="Voornaam" aria-label="Voornaam" maxlength="80"></div>
       <div class="err" id="err-name">Vul je voornaam in.</div>
     </div>
 
     <div class="step" data-step="contact">
-      <h2>Op de volgende pagina zie je jouw Bali-profiel</h2>
+      <h2>Op de volgende pagina zie je jouw <span class="resultWord">berekening</span></h2>
       <p class="muted">We sturen je graag ook de volledige, uitgebreide versie per e-mail. Naar welk e-mailadres mogen we hem sturen?</p>
       <div class="fields">
         <label class="f" for="email">E-mailadres</label>
@@ -783,11 +783,15 @@ function show(i){
   $('backBtn').style.visibility = cur===0?'hidden':'visible';
   $('nextBtn').style.display = auto ? 'none' : '';
   if(name==='budget') $('budgetVal').textContent = eur(budgetAmount());
-  $('nextBtn').textContent = name==='contact' ? 'Bekijk mijn Bali-profiel' : 'Volgende';
+  const word = resultWord();
+  document.querySelectorAll('.resultWord').forEach(e=>e.textContent = word);
+  $('nextBtn').textContent = name==='contact' ? 'Bekijk mijn ' + word : 'Volgende';
   document.querySelectorAll('.err').forEach(e=>e.style.display='none');
   const inp = el.querySelector('input'); if(inp && window.innerWidth>640) setTimeout(()=>inp.focus(),50);
   save();
 }
+// "Bali-profiel" alleen voor wie geen inkomen zoekt (geen berekening), anders "berekening"
+function resultWord(){ return (A.motive && !CONFIG.incomeMotives.includes(A.motive)) ? 'Bali-profiel' : 'berekening'; }
 function prev(){ if(cur>0) show(cur-1); }
 function validate(){
   const s = flow()[cur], fail = id=>{$(id).style.display='block';return false;};
@@ -939,7 +943,7 @@ function popupProfile(i){
   const cta = booking
     ? `<h2 class="cta-t">Bekijk 3 projecten in ${esc(a.name)} die passen bij jouw budget</h2>
        <button class="go" onclick="openBooking()">Plan een gesprek</button>${both}`
-    : `<p class="muted">Je Bali-profiel staat ook in je mailbox op ${esc(i.email)}.</p>`;
+    : `<p class="muted">Je ${i.showIncome ? 'berekening' : 'Bali-profiel'} staat ook in je mailbox op ${esc(i.email)}.</p>`;
   return `<div class="res">
     ${top}
     ${cta}
