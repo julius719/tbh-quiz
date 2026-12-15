@@ -910,8 +910,6 @@ function popupProfile(i){
   const r = calc(i), a = areaOf(i), m = r.s.mid;
   const r0 = i.ownWeeks>0 ? calc({ ...i, ownWeeks:0 }) : r;
   const booking = i.route!=='profile';
-  const both = i.decide==='partner' ? '<p class="small muted mt">Plan het gesprek op een moment waarop jij en je partner er allebei bij kunnen zijn.</p>'
-             : i.decide==='bizpartner' ? '<p class="small muted mt">Plan het gesprek op een moment waarop jij en je zakenpartner er allebei bij kunnen zijn.</p>' : '';
   const place = `<p class="area"><b>Gebied dat bij je past:</b> ${esc(a.name)}<br>Met ${eur(i.amount)} kijk je naar een ${esc(r.villa)}.</p>`;
   let top;
   if(!i.showIncome){
@@ -936,14 +934,14 @@ function popupProfile(i){
       ${place}`;
   }
   const cta = booking
-    ? `<h2 class="cta-t">Bekijk 3 projecten in ${esc(a.name)} die passen bij jouw budget</h2>
-       <button class="go" onclick="openBooking()">Plan een gesprek</button>${both}`
+    ? `<h2 class="cta-t">${i.showIncome ? 'Benieuwd naar 3 projecten die nu te koop staan die dit ook kunnen opleveren?' : `Benieuwd naar 3 projecten in ${esc(a.name)} die nu te koop staan?`}</h2>
+       <button class="go" onclick="openBooking()">Plan een gesprek</button>
+       <p class="small muted mt">We kunnen jou in het gesprek ons aanbod presenteren. Dit zetten we expres niet online.</p>`
     : `<p class="muted">Je ${i.showIncome ? 'berekening' : 'Bali-profiel'} staat ook in je mailbox op ${esc(i.email)}.</p>`;
   return `<div class="res">
     ${top}
     ${cta}
     ${i.showIncome ? `<details class="how res-how"><summary>Bekijk de hele berekening</summary>${calcTable(i, r)}</details>` : ''}
-    <button class="skip" onclick="restart()">Opnieuw invullen</button>
   </div>`;
 }
 function calcTable(i, r){
