@@ -282,6 +282,15 @@
   .res .ownuse{text-align:left;max-width:560px;margin:0 auto 16px}
   .res-how{text-align:left;margin-top:20px}
   .res-how table{font-size:13px}
+  .held-list{list-style:none;padding:0;margin:0 auto 20px;max-width:520px;text-align:left}
+  .held-list li{position:relative;padding:8px 0 8px 32px;border-bottom:1px solid var(--lline);font-size:16px;color:var(--ink)}
+  .held-list li:last-child{border-bottom:0}
+  .held-list li::before{content:"";position:absolute;left:4px;top:13px;width:16px;height:16px;border-radius:50%;background:#E8F0EC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23215B45' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/11px no-repeat}
+  .locked{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:560px;margin:0 auto 24px}
+  .locked div{position:relative;background:#FAF7F1;border-radius:12px;padding:12px 6px 10px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .locked .ph{width:100%;height:54px;border-radius:8px;background:linear-gradient(135deg,#d9e4dc,#efe6d6);filter:blur(2px);margin-bottom:2px}
+  .locked svg{position:absolute;top:28px;color:var(--green)}
+  .locked b{color:var(--ink);font-size:15px}
 </style>
 </head>
 <body>
@@ -483,8 +492,8 @@
     </div>
 
     <div class="step" data-step="contact">
-      <h2>Op de volgende pagina zie je jouw <span class="resultWord">berekening</span></h2>
-      <p class="muted">We sturen je graag ook de volledige, uitgebreide versie per e-mail. Naar welk e-mailadres mogen we hem sturen?</p>
+      <h2 id="contactTitle">Op de volgende pagina zie je jouw <span class="resultWord">berekening</span></h2>
+      <p class="muted" id="contactSub">We sturen je graag ook de volledige, uitgebreide versie per e-mail. Naar welk e-mailadres mogen we hem sturen?</p>
       <div class="fields">
         <label class="f" for="email">E-mailadres</label>
         <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="naam@voorbeeld.nl">
@@ -548,6 +557,15 @@ const CONFIG = {
   autoOpenDelay: 5000,
   resumeDelay: 1500,           // terugkerende bezoeker die al begonnen was: popup sneller terug
   thankYouUrl: "bedankt.html", // pagina na het inplannen van het gesprek (FAQ-video's)
+
+  /* A/B-TEST UITKOMST: tonen we de berekening direct, of houden we hem achter tot het gesprek?
+     - "open":  berekening direct in de popup (zoals nu)
+     - "held":  berekening achterhouden. Een adviseur maakt hem en presenteert hem in het gesprek,
+                samen met 3 projecten die dat rendement kunnen halen. De bezoeker kiest meteen een moment.
+     - "split": elke bezoeker krijgt willekeurig open of held (heldShare = aandeel held) en houdt die variant.
+     ?r=open of ?r=held in de URL gaat voor (handig voor previews of om een advertentie vast te zetten).
+     Onder budget.bookingFrom mag niemand een gesprek plannen, die krijgen altijd de open uitkomst. */
+  resultTest: { mode: "split", heldShare: 0.5 },
 
   // Budgetvraag: schuifbalk van budget.min tot budget.max (logaritmisch, zodat lagere bedragen meer ruimte krijgen).
   // Vanaf bookingFrom: knop om een gesprek te plannen (julius vanaf juliusFrom, anders een adviseur). Daaronder alleen het profiel.
@@ -662,10 +680,21 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const VERSION = (['a','b'].includes(params.get('v')) ? params.get('v') : CONFIG.version);
 const KEY = 'tbh_broad_quiz_' + VERSION;
+// variant van de uitkomst-test: 'open' of 'held' (zie CONFIG.resultTest)
+const ARM = (()=>{
+  const q = params.get('r'), T = CONFIG.resultTest || { mode:'open' };
+  if(['open','held'].includes(q)) return q;
+  if(T.mode!=='split') return T.mode==='held' ? 'held' : 'open';
+  const k = 'tbh_result_arm';
+  try{ const s = localStorage.getItem(k); if(['open','held'].includes(s)) return s; }catch(e){}
+  const a = Math.random() < (T.heldShare ?? 0.5) ? 'held' : 'open';
+  try{ localStorage.setItem(k, a); }catch(e){}
+  return a;
+})();
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 // meetpunten naar Google Tag Manager / GA4, Meta Pixel en Clarity (alleen als die op de pagina staan)
 function track(name, data={}){
-  data = { version:VERSION, ...data };
+  data = { version:VERSION, arm:ARM, ...data };
   try{ window.dataLayer && window.dataLayer.push({ event:name, ...data }); }catch(e){}
   try{ window.fbq && window.fbq('trackCustom', name, data); }catch(e){}
   try{ window.clarity && window.clarity('event', name); }catch(e){}
@@ -690,7 +719,7 @@ function track(name, data={}){
   }
   captureAttribution();
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event:'quiz_page_view', funnel:'broad', version:VERSION, utm_content:params.get('utm_content')||'' });
+  window.dataLayer.push({ event:'quiz_page_view', funnel:'broad', version:VERSION, arm:ARM, utm_content:params.get('utm_content')||'' });
 })();
 
 /* --- voortgang bewaren: sluiten met X behoudt de antwoorden --- */
@@ -780,7 +809,14 @@ function show(i){
   if(name==='budget') $('budgetVal').textContent = eur(budgetAmount());
   const word = resultWord();
   document.querySelectorAll('.resultWord').forEach(e=>e.textContent = word);
-  $('nextBtn').textContent = name==='contact' ? 'Bekijk mijn ' + word : 'Volgende';
+  const held = ARM==='held' && budgetAmount() >= CONFIG.budget.bookingFrom;
+  $('nextBtn').textContent = name==='contact' ? (held ? 'Verstuur' : 'Bekijk mijn ' + word) : 'Volgende';
+  if(name==='contact'){
+    $('contactTitle').innerHTML = held ? 'Waar kunnen we je bereiken?' : 'Op de volgende pagina zie je jouw <span class="resultWord">' + word + '</span>';
+    $('contactSub').textContent = held
+      ? (budgetAmount() >= CONFIG.budget.juliusFrom ? 'Julius' : 'Een van onze adviseurs') + ' maakt je ' + word + ' en bespreekt ' + (word==='berekening' ? 'hem' : 'het') + ' persoonlijk met je, samen met 3 projecten die nu te koop staan.'
+      : 'We sturen je graag ook de volledige, uitgebreide versie per e-mail. Naar welk e-mailadres mogen we hem sturen?';
+  }
   document.querySelectorAll('.err').forEach(e=>e.style.display='none');
   const inp = el.querySelector('input'); if(inp && window.innerWidth>640) setTimeout(()=>inp.focus(),50);
   save();
@@ -848,14 +884,15 @@ function finish(){
     first:$('first').value.trim(), email:$('email').value.trim(),
     phone:$('phone').value.trim(),
     ...A, path:p, amount, budget:amount, route,
+    arm: route==='profile' ? 'open' : ARM,
     showIncome: CONFIG.incomeMotives.includes(A.motive),
     bv: p==='investor' ? A.bv : 'no',
     ownWeeks: CONFIG.ownWeeks[p==='investor' ? A.use : A.weeks] || 0
   };
   const r = calc(input);
   sendLead(input, route, input.showIncome ? r : null);
-  try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION, value:amount, currency:'EUR' }); }catch(e){}
-  track('quiz_complete', { path:p, budget:amount, route });
+  try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION+(input.arm==='held'?'_held':''), value:amount, currency:'EUR' }); }catch(e){}
+  track('quiz_complete', { path:p, budget:amount, route, arm:input.arm });
   save({ done:{input} });
   lastInput = input; lastRoute = route;
   showResult();
@@ -885,6 +922,7 @@ function bookingClient(){
   const phone = String(i.phone||'').trim();
   if(!i.first || !i.email || phone.replace(/\D/g,'').length < 6) return null;
   const parts = ['Bali-quiz ' + VERSION.toUpperCase(), 'budget ' + eur(i.amount)];
+  if(i.arm==='held') parts.push('uitkomst nog NIET gezien: presenteer de ' + (i.showIncome ? 'berekening' : 'Bali-profiel') + ' en 3 projecten in het gesprek');
   if(i.decide==='partner') parts.push('wil het gesprek samen met de partner doen');
   if(i.decide==='bizpartner') parts.push('wil het gesprek samen met de zakenpartner doen');
   return { name:i.first, email:i.email, phone, description:parts.join(', ') };
@@ -944,6 +982,30 @@ function popupProfile(i){
     ${i.showIncome ? `<details class="how res-how"><summary>Bekijk de hele berekening</summary>${calcTable(i, r)}</details>` : ''}
   </div>`;
 }
+/* --- variant "held": geen cijfers, de adviseur presenteert de berekening en 3 projecten in het gesprek --- */
+function popupHeld(i){
+  const r = calc(i), a = areaOf(i);
+  const who = i.route==='julius' ? 'Julius' : 'een van onze adviseurs';
+  const Who = who.charAt(0).toUpperCase() + who.slice(1);
+  const word = i.showIncome ? 'berekening' : 'Bali-profiel';
+  const items = i.showIncome
+    ? [`Wat een villa op Bali jou met ${eur(i.amount)} netto per jaar oplevert, na alle kosten en belastingen${i.ownWeeks>0 ? ` en met jouw ${i.ownWeeks} weken eigen gebruik` : ''}`,
+       `3 projecten die nu te koop staan en dit rendement kunnen halen`,
+       `Hoe de aankoop werkt, en antwoord op al je vragen`]
+    : [`Het gebied dat bij je past (wij denken nu aan ${esc(a.name)}) en het type villa voor ${eur(i.amount)}`,
+       `3 projecten in dat gebied die nu te koop staan`,
+       `Hoe de aankoop werkt, en antwoord op al je vragen`];
+  const lock = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  return `<div class="res held">
+    <p class="lead">Bedankt, ${firstName(i)}. We hebben alles wat we nodig hebben.</p>
+    <h2 class="cta-t">${Who} gaat nu aan de slag met jouw persoonlijke ${word}</h2>
+    <ul class="held-list">${items.map(t=>`<li>${t}</li>`).join('')}</ul>
+    <div class="locked">${[1,2,3].map(n=>`<div><span class="ph"></span>${lock}<b>Project ${n}</b><span>${esc(a.name)}</span></div>`).join('')}</div>
+    <h2 class="cta-t">Wanneer komt het jou uit dat ${who} je ${word} presenteert?</h2>
+    <button class="go" onclick="openBooking()">Kies een moment</button>
+    <p class="small muted mt">We zetten ${i.showIncome ? 'de berekening' : 'het Bali-profiel'} en de projecten expres niet online. Je krijgt ze persoonlijk te zien, met uitleg.</p>
+  </div>`;
+}
 function calcTable(i, r){
   const row=(name,key,neg,cls='')=>`<tr class="${cls}"><td>${name}</td>${['low','mid','high'].map(k=>`<td class="${neg?'neg':''}">${neg?'- ':''}${eur(r.s[k][key])}</td>`).join('')}</tr>`;
   const rowPct=(name,fn)=>`<tr class="sub"><td>${name}</td>${['low','mid','high'].map(k=>`<td>${fn(r.s[k])}</td>`).join('')}</tr>`;
@@ -971,7 +1033,7 @@ function calcTable(i, r){
     <p class="small muted mt">Gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden. Een schatting, geen garantie of belastingadvies.</p>`;
 }
 function showResult(){
-  $('resultBox').innerHTML = popupProfile(lastInput);
+  $('resultBox').innerHTML = lastInput.arm==='held' && lastInput.route!=='profile' ? popupHeld(lastInput) : popupProfile(lastInput);
   steps.forEach(s=>s.classList.remove('active'));
   $('resultStep').classList.add('active');
   $('bar').parentElement.style.display = 'none';
@@ -981,7 +1043,7 @@ function showResult(){
 function sendLead(input, route, r){
   const p = input.path;
   const payload = {
-    submittedAt:new Date().toISOString(), funnel:'broad', version:VERSION, route,
+    submittedAt:new Date().toISOString(), funnel:'broad', version:VERSION, arm:input.arm||'open', route,
     utm:{source:params.get('utm_source'),medium:params.get('utm_medium'),campaign:params.get('utm_campaign'),content:params.get('utm_content')},
     // tags voor ClickUp
     tags:{
@@ -1049,6 +1111,7 @@ function answerLabel(key, v){
 }
 function leadMessage(input, route, r){
   const lines = ['Bali-quiz ' + VERSION.toUpperCase() + ' (' + (input.path==='lifestyle' ? 'lifestyle' : 'investeerder') + '), vervolgstap: ' + route];
+  if(input.arm==='held') lines.push('LET OP: deze lead heeft de berekening nog NIET gezien. Presenteer de berekening en 3 projecten in het gesprek, en mail hem niet vooraf.');
   document.querySelectorAll('.step[data-step]').forEach(st=>{
     const g = st.querySelector('.opts[data-key]'); if(!g) return;
     const k = g.dataset.key; if(input[k]==null || input[k]==='') return;
@@ -1066,7 +1129,7 @@ async function postLead(input, route, r){
     source:'lp_broad_quiz_' + VERSION, name:input.first, email:input.email,
     phone:String(input.phone||'').trim() || null, message:leadMessage(input, route, r),
     website:'', started_at_ms:quizStartedAt,
-    broad:{ version:VERSION, amount:input.amount, motive:input.motive, path:input.path, bv:input.bv||null, use:input.use||null, weeks:input.weeks||null, vibe:input.vibe||null, decide:input.decide||null }
+    broad:{ version:VERSION, arm:input.arm||'open', amount:input.amount, motive:input.motive, path:input.path, bv:input.bv||null, use:input.use||null, weeks:input.weeks||null, vibe:input.vibe||null, decide:input.decide||null }
   });
   for(let i=0;i<3;i++){
     try{
