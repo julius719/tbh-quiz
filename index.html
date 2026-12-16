@@ -563,10 +563,9 @@ const CONFIG = {
      - "held":  berekening achterhouden. Een adviseur maakt hem en presenteert hem in het gesprek,
                 samen met 3 projecten die dat rendement kunnen halen. De bezoeker kiest meteen een moment.
      - "split": elke bezoeker krijgt willekeurig open of held (heldShare = aandeel held) en houdt die variant.
-     ?r=open of ?r=held in de URL gaat voor. Zo is de B-pagina (bijv. /quiz-villa-b) dezelfde pagina met ?r=held,
-     of een kopie met mode "held". De A-pagina blijft "open".
+     ?r=open of ?r=held in de URL gaat voor (voor previews). Elke quiz-URL draait de test zelf 50/50, er zijn geen aparte B-URL's.
      Onder budget.bookingFrom mag niemand een gesprek plannen, die krijgen altijd de open uitkomst. */
-  resultTest: { mode: "open", heldShare: 0.5 },
+  resultTest: { mode: "split", heldShare: 0.5 },
 
   // Budgetvraag: schuifbalk van budget.min tot budget.max (logaritmisch, zodat lagere bedragen meer ruimte krijgen).
   // Vanaf bookingFrom: knop om een gesprek te plannen (julius vanaf juliusFrom, anders een adviseur). Daaronder alleen het profiel.
