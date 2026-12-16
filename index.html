@@ -688,10 +688,13 @@ const ARM = (()=>{
 })();
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 // meetpunten naar Google Tag Manager / GA4, Meta Pixel en Clarity (alleen als die op de pagina staan)
+// Elk event krijgt een event_id. Stuurt de server later hetzelfde event via de Conversions API, gebruik dan dit id (dedup).
+const newEventId = name => name + '.' + Date.now().toString(36) + '.' + Math.random().toString(36).slice(2,8);
 function track(name, data={}){
+  const event_id = newEventId(name);
   data = { version:VERSION, arm:ARM, ...data };
-  try{ window.dataLayer && window.dataLayer.push({ event:name, ...data }); }catch(e){}
-  try{ window.fbq && window.fbq('trackCustom', name, data); }catch(e){}
+  try{ window.dataLayer && window.dataLayer.push({ event:name, event_id, ...data }); }catch(e){}
+  try{ window.fbq && window.fbq('trackCustom', name, data, { eventID:event_id }); }catch(e){}
   try{ window.clarity && window.clarity('event', name); }catch(e){}
   try{ window.gtag && window.gtag('event', name, data); }catch(e){}
 }
@@ -751,11 +754,11 @@ function restore(d){
 
   const d = load();
   if(d && d.done && d.done.input && !d.done.input.v2){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); return; }
-  if(d && d.done && d.done.input){ restore(d); lastInput = d.done.input; lastRoute = lastInput.route; markResume(); setTimeout(()=>{ if(!$('modal').classList.contains('open')) openQuiz(); }, CONFIG.resumeDelay); return; }
+  if(d && d.done && d.done.input){ restore(d); lastInput = d.done.input; lastRoute = lastInput.route; markResume(); setTimeout(()=>{ if(!$('modal').classList.contains('open')) openQuiz(true); }, CONFIG.resumeDelay); return; }
   $('budgetExact').value = posOf(CONFIG.budget.start); $('budgetVal').textContent = eur(budgetAmount());
   let resuming = false;
   if(d){ restore(d); if(cur>0){ resuming = true; markResume(); } }
-  if(CONFIG.autoOpenQuiz || resuming) setTimeout(()=>{ if(!$('modal').classList.contains('open')) openQuiz(); }, resuming ? CONFIG.resumeDelay : CONFIG.autoOpenDelay);
+  if(CONFIG.autoOpenQuiz || resuming) setTimeout(()=>{ if(!$('modal').classList.contains('open')) openQuiz(true); }, resuming ? CONFIG.resumeDelay : CONFIG.autoOpenDelay);
 })();
 
 /* --- quiz interactie --- */
@@ -777,13 +780,23 @@ function bandOf(v){ return v<100000?'lt100':v<250000?'100-250':v<500000?'250-500
 
 let started = false;
 let quizStartedAt = null;
-function openQuiz(){
+let opensThisVisit = 0;
+function openQuiz(auto){
   $('modal').classList.add('open'); document.body.style.overflow='hidden'; try{ VP.pause(); }catch(e){}
   if(lastInput) showResult(); else show(cur);
-  if(!started){ started = true; quizStartedAt = Date.now(); track('quiz_start'); }
+  opensThisVisit++;
+  let opens = 1;   // hoe vaak deze bezoeker de quiz in totaal heeft geopend (over bezoeken heen)
+  try{ opens = (+localStorage.getItem(KEY+'_opens')||0) + 1; localStorage.setItem(KEY+'_opens', opens); }catch(e){}
+  if(opens>1) track('quiz_reopen', { count:opens-1, auto:!!auto, step: lastInput ? 'result' : flow()[cur], done:!!lastInput });
+  if(!started){ started = true; quizStartedAt = Date.now(); track('quiz_start', { auto:!!auto }); }
 }
 function closeQuiz(){
   $('modal').classList.remove('open'); document.body.style.overflow='';
+  const f = flow();
+  // weggeklikt: op welke stap, hoeveel stappen al gedaan, en of de uitkomst al in beeld was
+  track('quiz_close', lastInput
+    ? { step:'result', done:true, route:lastInput.route }
+    : { step:f[cur], step_index:cur+1, steps_total:f.length, answered:answeredAny, done:false });
   if(lastInput) return;
   save(); if(cur>0) markResume();
 }
@@ -819,7 +832,14 @@ function validate(){
   if(s==='budget'){ A.budget = budgetAmount(); return true; }
   return A[s]!=null;
 }
-function next(){ if(!validate()) return; const f = flow(); if(cur<f.length-1) show(cur+1); else finish(); }
+let answeredAny = false, nameTracked = false;
+function next(){
+  if(!validate()) return;
+  const f = flow(), name = f[cur];
+  if(!answeredAny){ answeredAny = true; track('quiz_first_answer', { step:name }); }   // echt begonnen met invullen
+  if(name==='name' && !nameTracked){ nameTracked = true; track('name_entered'); }
+  if(cur<f.length-1) show(cur+1); else finish();
+}
 
 /* ============================== calculation ============================== */
 function villaType(price){
@@ -881,12 +901,21 @@ function finish(){
   if(input.arm==='held'){ input.email=''; input.phone=''; }   // die komen pas uit de agenda
   else {
     sendLead(input, route, input.showIncome ? r : null);
-    try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION, value:amount, currency:'EUR' }); }catch(e){}
+    trackLead(input);
   }
   track('quiz_complete', { path:p, budget:amount, route, arm:input.arm });
   save({ done:{input} });
   lastInput = input; lastRoute = route;
   showResult();
+}
+/* Meta Lead (iedereen die e-mail en telefoon achterlaat) en QualifiedLead (budget vanaf bookingFrom, €100k) */
+function trackLead(input){
+  const qualified = input.amount >= CONFIG.budget.bookingFrom;
+  const d = { content_name:'broad_quiz_'+VERSION+(input.arm==='held'?'_held':''), value:input.amount, currency:'EUR', arm:input.arm||'open' };
+  const id = newEventId('Lead');
+  try{ window.fbq && window.fbq('track','Lead', d, { eventID:id }); }catch(e){}
+  try{ window.dataLayer && window.dataLayer.push({ event:'lead', event_id:id, qualified, ...d }); }catch(e){}
+  if(qualified) track('QualifiedLead', { value:input.amount, currency:'EUR', route:input.route });
 }
 function markResume(){ $('heroBtn').classList.add('pin'); $('resumeNote').style.display='block'; document.querySelectorAll('.quizLabel').forEach(l=>l.textContent='Ga verder met de quiz'); }
 
@@ -933,7 +962,7 @@ window.addEventListener('message', e=>{
       lastInput.email = String(c.email||'').trim(); lastInput.phone = String(c.phone||'').trim();
       save({ done:{input:lastInput} });
       sendLead(lastInput, lastRoute, lastInput.showIncome ? calc(lastInput) : null);
-      try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION+'_held', value:lastInput.amount, currency:'EUR' }); }catch(err){}
+      trackLead(lastInput);
     }
     track('booking_done', { route:lastRoute });
     bookingDone();
