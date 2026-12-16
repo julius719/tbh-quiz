@@ -282,6 +282,8 @@
   .res .ownuse{text-align:left;max-width:560px;margin:0 auto 16px}
   .res-how{text-align:left;margin-top:20px}
   .res-how table{font-size:13px}
+  .held-sub{color:var(--muted);font-size:16px;max-width:560px;margin:0 auto 18px}
+  .held-frame{display:block;width:100%;max-width:560px;height:min(72vh,680px);margin:0 auto;border:1px solid var(--lline);border-radius:12px;background:#fff}
 </style>
 </head>
 <body>
@@ -483,8 +485,8 @@
     </div>
 
     <div class="step" data-step="contact">
-      <h2>Op de volgende pagina zie je jouw <span class="resultWord">berekening</span></h2>
-      <p class="muted">We sturen je graag ook de volledige, uitgebreide versie per e-mail. Naar welk e-mailadres mogen we hem sturen?</p>
+      <h2 id="contactTitle">Op de volgende pagina zie je jouw <span class="resultWord">berekening</span></h2>
+      <p class="muted" id="contactSub">We sturen je graag ook de volledige, uitgebreide versie per e-mail. Naar welk e-mailadres mogen we hem sturen?</p>
       <div class="fields">
         <label class="f" for="email">E-mailadres</label>
         <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="naam@voorbeeld.nl">
@@ -548,6 +550,15 @@ const CONFIG = {
   autoOpenDelay: 5000,
   resumeDelay: 1500,           // terugkerende bezoeker die al begonnen was: popup sneller terug
   thankYouUrl: "bedankt.html", // pagina na het inplannen van het gesprek (FAQ-video's)
+
+  /* A/B-TEST UITKOMST: tonen we de berekening direct, of houden we hem achter tot het gesprek?
+     - "open":  berekening direct in de popup (zoals nu)
+     - "held":  berekening achterhouden. Een adviseur maakt hem en presenteert hem in het gesprek,
+                samen met 3 projecten die dat rendement kunnen halen. De bezoeker kiest meteen een moment.
+     - "split": elke bezoeker krijgt willekeurig open of held (heldShare = aandeel held) en houdt die variant.
+     ?r=open of ?r=held in de URL gaat voor (voor previews). Elke quiz-URL draait de test zelf 50/50, er zijn geen aparte B-URL's.
+     Onder budget.bookingFrom mag niemand een gesprek plannen, die krijgen altijd de open uitkomst. */
+  resultTest: { mode: "split", heldShare: 0.5 },
 
   // Budgetvraag: schuifbalk van budget.min tot budget.max (logaritmisch, zodat lagere bedragen meer ruimte krijgen).
   // Vanaf bookingFrom: knop om een gesprek te plannen (julius vanaf juliusFrom, anders een adviseur). Daaronder alleen het profiel.
@@ -653,7 +664,9 @@ const byName = n => steps.find(s=>s.dataset.step===n);
 const PATH_OF = { return:'investor', spread:'investor', ownvilla:'lifestyle', livelater:'lifestyle' };
 const path = () => PATH_OF[A.motive] || 'investor';
 // de stappen van het gekozen pad, in volgorde
-const flow = () => steps.filter(s=>!s.dataset.path || s.dataset.path===path()).map(s=>s.dataset.step);
+const flow = () => steps.filter(s=>(!s.dataset.path || s.dataset.path===path()) && !(s.dataset.step==='contact' && heldNow())).map(s=>s.dataset.step);
+// held-variant: geen e-mail/telefoon in de quiz, die vraagt de agenda na het kiezen van een moment
+function heldNow(){ return typeof ARM!=='undefined' && ARM==='held' && A.budget!=null && budgetAmount() >= CONFIG.budget.bookingFrom; }
 let lastInput = null, lastRoute = null;
 let cur = 0;   // index in flow()
 const eur = n => new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(n));
@@ -662,10 +675,21 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const VERSION = (['a','b'].includes(params.get('v')) ? params.get('v') : CONFIG.version);
 const KEY = 'tbh_broad_quiz_' + VERSION;
+// variant van de uitkomst-test: 'open' of 'held' (zie CONFIG.resultTest)
+const ARM = (()=>{
+  const q = params.get('r'), T = CONFIG.resultTest || { mode:'open' };
+  if(['open','held'].includes(q)) return q;
+  if(T.mode!=='split') return T.mode==='held' ? 'held' : 'open';
+  const k = 'tbh_result_arm';
+  try{ const s = localStorage.getItem(k); if(['open','held'].includes(s)) return s; }catch(e){}
+  const a = Math.random() < (T.heldShare ?? 0.5) ? 'held' : 'open';
+  try{ localStorage.setItem(k, a); }catch(e){}
+  return a;
+})();
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 // meetpunten naar Google Tag Manager / GA4, Meta Pixel en Clarity (alleen als die op de pagina staan)
 function track(name, data={}){
-  data = { version:VERSION, ...data };
+  data = { version:VERSION, arm:ARM, ...data };
   try{ window.dataLayer && window.dataLayer.push({ event:name, ...data }); }catch(e){}
   try{ window.fbq && window.fbq('trackCustom', name, data); }catch(e){}
   try{ window.clarity && window.clarity('event', name); }catch(e){}
@@ -690,7 +714,7 @@ function track(name, data={}){
   }
   captureAttribution();
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event:'quiz_page_view', funnel:'broad', version:VERSION, utm_content:params.get('utm_content')||'' });
+  window.dataLayer.push({ event:'quiz_page_view', funnel:'broad', version:VERSION, arm:ARM, utm_content:params.get('utm_content')||'' });
 })();
 
 /* --- voortgang bewaren: sluiten met X behoudt de antwoorden --- */
@@ -780,7 +804,7 @@ function show(i){
   if(name==='budget') $('budgetVal').textContent = eur(budgetAmount());
   const word = resultWord();
   document.querySelectorAll('.resultWord').forEach(e=>e.textContent = word);
-  $('nextBtn').textContent = name==='contact' ? 'Bekijk mijn ' + word : 'Volgende';
+  $('nextBtn').textContent = name==='contact' ? 'Bekijk mijn ' + word : (heldNow() && cur===f.length-1) ? 'Kies een moment' : 'Volgende';
   document.querySelectorAll('.err').forEach(e=>e.style.display='none');
   const inp = el.querySelector('input'); if(inp && window.innerWidth>640) setTimeout(()=>inp.focus(),50);
   save();
@@ -848,14 +872,18 @@ function finish(){
     first:$('first').value.trim(), email:$('email').value.trim(),
     phone:$('phone').value.trim(),
     ...A, path:p, amount, budget:amount, route,
+    arm: route==='profile' ? 'open' : ARM,
     showIncome: CONFIG.incomeMotives.includes(A.motive),
     bv: p==='investor' ? A.bv : 'no',
     ownWeeks: CONFIG.ownWeeks[p==='investor' ? A.use : A.weeks] || 0
   };
   const r = calc(input);
-  sendLead(input, route, input.showIncome ? r : null);
-  try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION, value:amount, currency:'EUR' }); }catch(e){}
-  track('quiz_complete', { path:p, budget:amount, route });
+  if(input.arm==='held'){ input.email=''; input.phone=''; }   // die komen pas uit de agenda
+  else {
+    sendLead(input, route, input.showIncome ? r : null);
+    try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION, value:amount, currency:'EUR' }); }catch(e){}
+  }
+  track('quiz_complete', { path:p, budget:amount, route, arm:input.arm });
   save({ done:{input} });
   lastInput = input; lastRoute = route;
   showResult();
@@ -883,16 +911,33 @@ function closeBooking(){
 function bookingClient(){
   const i = lastInput; if(!i) return null;
   const phone = String(i.phone||'').trim();
+  if(i.arm==='held') return { name:i.first, email:'', phone:'', askContact:true, description:bookingDesc(i) };
   if(!i.first || !i.email || phone.replace(/\D/g,'').length < 6) return null;
+  return { name:i.first, email:i.email, phone, description:bookingDesc(i) };
+}
+function bookingDesc(i){
   const parts = ['Bali-quiz ' + VERSION.toUpperCase(), 'budget ' + eur(i.amount)];
+  if(i.arm==='held') parts.push('uitkomst nog NIET gezien: presenteer ' + (i.showIncome ? 'de berekening' : 'het Bali-profiel') + ' en 3 projecten in het gesprek');
   if(i.decide==='partner') parts.push('wil het gesprek samen met de partner doen');
   if(i.decide==='bizpartner') parts.push('wil het gesprek samen met de zakenpartner doen');
-  return { name:i.first, email:i.email, phone, description:parts.join(', ') };
+  return parts.join(', ');
 }
 window.addEventListener('message', e=>{
-  if(e.origin !== location.origin || e.source !== $('bookFrame').contentWindow || !e.data) return;
+  const frames = [$('bookFrame'), $('heldFrame')].filter(Boolean).map(f=>f.contentWindow);
+  if(e.origin !== location.origin || !frames.includes(e.source) || !e.data) return;
   if(e.data.type === 'tbh-plan-ready') e.source.postMessage({ type:'tbh-plan-client', client:bookingClient() }, location.origin);
-  if(e.data.type === 'tbh-plan-booked'){ track('booking_done', { route:lastRoute }); bookingDone(); }
+  if(e.data.type === 'tbh-plan-booked'){
+    const c = e.data.client || {};
+    if(lastInput && lastInput.arm==='held'){
+      // held: e-mail en telefoon komen uit de agenda (bevestigstap). Pas nu gaat de lead naar het CRM.
+      lastInput.email = String(c.email||'').trim(); lastInput.phone = String(c.phone||'').trim();
+      save({ done:{input:lastInput} });
+      sendLead(lastInput, lastRoute, lastInput.showIncome ? calc(lastInput) : null);
+      try{ window.fbq && window.fbq('track','Lead', { content_name:'broad_quiz_'+VERSION+'_held', value:lastInput.amount, currency:'EUR' }); }catch(err){}
+    }
+    track('booking_done', { route:lastRoute });
+    bookingDone();
+  }
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('bookModal').classList.contains('open')) closeBooking(); });
 function bookingDone(){
@@ -944,6 +989,17 @@ function popupProfile(i){
     ${i.showIncome ? `<details class="how res-how"><summary>Bekijk de hele berekening</summary>${calcTable(i, r)}</details>` : ''}
   </div>`;
 }
+/* --- variant "held": geen cijfers, de adviseur presenteert de berekening en 3 projecten in het gesprek --- */
+function popupHeld(i){
+  const route = i.route==='julius' ? 'julius' : 'agent';
+  const src = CONFIG.booking.planUrl + '?route=' + route + '&v=' + VERSION + '&arm=held';
+  if(!popupHeld.opened){ popupHeld.opened = true; track('booking_open', { route:i.route, inline:true }); }
+  return `<div class="res held">
+    <h2 class="cta-t">Wij gaan nu voor je aan de slag!</h2>
+    <p class="held-sub">Laat ons weten wanneer we ${i.showIncome ? 'jouw verwachte rendement' : 'jouw Bali-profiel'} met je kunnen delen. Ook zoeken we 3 projecten uit die op dit moment te koop staan op Bali, die ${i.showIncome ? 'dit rendement kunnen behalen' : 'bij jou passen'}. Ons doel is hier niet om je direct een villa te verkopen, maar om je te laten zien wat realistisch is en hoe dit er in de praktijk uitziet.</p>
+    <iframe id="heldFrame" class="held-frame" title="Kies een moment" src="${esc(src)}"></iframe>
+  </div>`;
+}
 function calcTable(i, r){
   const row=(name,key,neg,cls='')=>`<tr class="${cls}"><td>${name}</td>${['low','mid','high'].map(k=>`<td class="${neg?'neg':''}">${neg?'- ':''}${eur(r.s[k][key])}</td>`).join('')}</tr>`;
   const rowPct=(name,fn)=>`<tr class="sub"><td>${name}</td>${['low','mid','high'].map(k=>`<td>${fn(r.s[k])}</td>`).join('')}</tr>`;
@@ -971,7 +1027,7 @@ function calcTable(i, r){
     <p class="small muted mt">Gemiddelden uit de rendementsberekeningen van villa's die wij begeleiden. Een schatting, geen garantie of belastingadvies.</p>`;
 }
 function showResult(){
-  $('resultBox').innerHTML = popupProfile(lastInput);
+  $('resultBox').innerHTML = lastInput.arm==='held' && lastInput.route!=='profile' ? popupHeld(lastInput) : popupProfile(lastInput);
   steps.forEach(s=>s.classList.remove('active'));
   $('resultStep').classList.add('active');
   $('bar').parentElement.style.display = 'none';
@@ -981,7 +1037,7 @@ function showResult(){
 function sendLead(input, route, r){
   const p = input.path;
   const payload = {
-    submittedAt:new Date().toISOString(), funnel:'broad', version:VERSION, route,
+    submittedAt:new Date().toISOString(), funnel:'broad', version:VERSION, arm:input.arm||'open', route,
     utm:{source:params.get('utm_source'),medium:params.get('utm_medium'),campaign:params.get('utm_campaign'),content:params.get('utm_content')},
     // tags voor ClickUp
     tags:{
@@ -1049,6 +1105,7 @@ function answerLabel(key, v){
 }
 function leadMessage(input, route, r){
   const lines = ['Bali-quiz ' + VERSION.toUpperCase() + ' (' + (input.path==='lifestyle' ? 'lifestyle' : 'investeerder') + '), vervolgstap: ' + route];
+  if(input.arm==='held') lines.push('LET OP: deze lead heeft de berekening nog NIET gezien. Presenteer de berekening en 3 projecten in het gesprek, en mail hem niet vooraf.');
   document.querySelectorAll('.step[data-step]').forEach(st=>{
     const g = st.querySelector('.opts[data-key]'); if(!g) return;
     const k = g.dataset.key; if(input[k]==null || input[k]==='') return;
@@ -1066,7 +1123,7 @@ async function postLead(input, route, r){
     source:'lp_broad_quiz_' + VERSION, name:input.first, email:input.email,
     phone:String(input.phone||'').trim() || null, message:leadMessage(input, route, r),
     website:'', started_at_ms:quizStartedAt,
-    broad:{ version:VERSION, amount:input.amount, motive:input.motive, path:input.path, bv:input.bv||null, use:input.use||null, weeks:input.weeks||null, vibe:input.vibe||null, decide:input.decide||null }
+    broad:{ version:VERSION, arm:input.arm||'open', amount:input.amount, motive:input.motive, path:input.path, bv:input.bv||null, use:input.use||null, weeks:input.weeks||null, vibe:input.vibe||null, decide:input.decide||null }
   });
   for(let i=0;i<3;i++){
     try{
